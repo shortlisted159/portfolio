@@ -16,8 +16,3 @@ A static site. Vercel deploys every push to `main` to the live link, usually wit
 - Say "Kenko", never Bookee or Kenko AI.
 - No real customer data, client names on Kenko pages, or release dates.
 - No em dashes.
-
-## Apps on the Shipped page
-Each app lives in `apps/<name>/index.html` and is served at `/apps/<name>/`.
-They were built as Claude artifacts. `apps/downloads-shim.js` stands in for the one artifact-only feature they use (saving a file), so Save becomes a normal browser download.
-To add an app: put its HTML in `apps/<name>/index.html`, add `<script src="../downloads-shim.js"></script>` at the top of `<head>` if it saves files, and point its `url` on the Shipped page to `/apps/<name>/`.
