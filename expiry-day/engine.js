@@ -8,7 +8,7 @@ const gauss = r => Math.sqrt(-2 * Math.log(1 - r())) * Math.cos(2 * Math.PI * r(
 function cdf(x) { const t = 1 / (1 + .2316419 * Math.abs(x)), d = .3989422804 * Math.exp(-x * x / 2), p = d * t * (.31938153 + t * (-.356563782 + t * (1.781477937 + t * (-1.821255978 + t * 1.330274429)))); return x > 0 ? 1 - p : p; }
 const pdf = x => .3989422804 * Math.exp(-x * x / 2);
 // units of risk time left from step i to the close of the last day
-const left = i => { i = Math.min(i, STEPS); const d = i < 1 ? 0 : Math.floor((i - 1) / DAY); return (STEPS - i) + (DAYS - 1 - d) * NIGHT; };
+const left = i => { i = Math.min(i, STEPS); const d = i < 1 ? 0 : Math.floor((Math.ceil(i) - 1) / DAY); return (STEPS - i) + (DAYS - 1 - d) * NIGHT; };
 const T = i => left(i) / YEAR;
 // one fear level for the week, bent a little so far strikes cost more, as they do in real chains
 const volAt = (iv, K, S) => { const x = Math.max(-.09, Math.min(.09, Math.log(K / S))); return Math.max(.03, iv * (1 - 1.3 * x + 9 * x * x)); };

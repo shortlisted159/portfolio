@@ -1,0 +1,41 @@
+/* Expiry Day: the candle chart. Drag to look back, scroll or pinch to zoom, move over it to read a candle. */
+(function () {
+'use strict';
+const E = window.ED, D = ['Wed', 'Thu', 'Fri', 'Mon', 'Tue'], css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim(), f1 = x => x.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+window.Chart = class {
+  constructor(host, get) {
+    this.get = get; this.n = 0; this.off = 0; this.tf = 1; this.avg = true; this.cv = document.createElement('canvas'); this.cv.setAttribute('role', 'img'); this.cv.tabIndex = -1; host.append(this.cv); this.host = host; this.hover = null; const pt = new Map(); let sx = 0, so = 0, gap = 0, sn = 0;
+    const c = this.cv, X = e => e.clientX - c.getBoundingClientRect().left, Y = e => e.clientY - c.getBoundingClientRect().top;
+    c.onpointerdown = e => { pt.set(e.pointerId, X(e)); c.setPointerCapture(e.pointerId); sx = X(e); so = this.off; if (pt.size === 2) { const v = [...pt.values()]; gap = Math.abs(v[0] - v[1]) || 1; sn = this.n; } };
+    c.onpointermove = e => { if (pt.has(e.pointerId)) { pt.set(e.pointerId, X(e)); if (pt.size === 2) { const v = [...pt.values()]; this.zoom(sn * gap / Math.max(20, Math.abs(v[0] - v[1]))); } else this.off = Math.max(0, Math.round(so + (X(e) - sx) / this.step)); } this.hover = [X(e), Y(e)]; this.draw(); };
+    c.onpointerup = c.onpointercancel = e => { pt.delete(e.pointerId); if (e.pointerType !== 'mouse') { this.hover = null; this.draw(); } }; c.onpointerleave = () => { this.hover = null; this.draw(); };
+    c.addEventListener('wheel', e => { e.preventDefault(); this.zoom(this.n * (e.deltaY > 0 ? 1.12 : .89)); this.draw(); }, { passive: false });
+    this.ro = new ResizeObserver(() => this.draw()); this.ro.observe(host);
+  }
+  zoom(n) { this.n = Math.max(18, Math.min(190, Math.round(n))); }
+  rows() { // every candle up to now: last week's, this week's, and the one being made
+    const w = this.get(), a = w.past.map((c, j) => ({ ...c, d: j % 25 ? '' : 'Mon Tue'.split(' ')[j / 25 - 1] || 'Fri', s: j % 25, g: j - 75 })); for (let i = 0; i < w.i; i++) a.push({ ...w.C[i], d: i % 25 ? '' : D[i / 25], s: i % 25, g: i });
+    if (w.n) { const c = w.C[w.i], p = c.p.slice(0, w.n); a.push({ o: c.o, h: Math.max(c.o, ...p), l: Math.min(c.o, ...p), c: w.px, v: c.v * w.n / 12, d: w.i % 25 ? '' : D[w.i / 25], s: w.i % 25, g: w.i }); }
+    if (this.tf === 1) return a; const o = []; for (const c of a) { const z = o[o.length - 1]; if (c.s % this.tf === 0 || !z) o.push({ ...c }); else { z.h = Math.max(z.h, c.h); z.l = Math.min(z.l, c.l); z.c = c.c; z.v += c.v; } } return o;
+  }
+  draw() {
+    const w = this.get(); if (!w || !this.host.isConnected) return; const W = this.host.clientWidth, H = this.host.clientHeight, dpr = Math.min(2, devicePixelRatio || 1), c = this.cv; if (W < 40 || H < 40) return; if (c.width !== Math.round(W * dpr) || c.height !== Math.round(H * dpr)) { c.width = W * dpr; c.height = H * dpr; }
+    if (!this.n) this.n = W < 500 ? 34 : 72; const g = c.getContext('2d'), R = 76, B = 22, A = this.rows(), n = Math.min(this.n, A.length), room = 4; this.off = Math.min(this.off, Math.max(0, A.length - 12)); const end = A.length - this.off, V = A.slice(Math.max(0, end - n), end), st = this.step = (W - R) / (n + (this.off ? 0 : room)), VH = Math.min(70, H * .18), ph = H - B - VH;
+    const up = css('--up'), dn = css('--dn'), ln = css('--ln'), soft = css('--soft'), tx = css('--tx'), bg = css('--pn'); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.fillStyle = bg; g.fillRect(0, 0, W, H); g.font = '500 12px "Public Sans",sans-serif'; g.textBaseline = 'middle';
+    let ema = [], e = A[0].c; A.forEach((q, i) => { e = i ? e + (q.c - e) * 2 / 21 : q.c; ema.push(e); }); ema = ema.slice(Math.max(0, end - n), end);
+    let hi = Math.max(...V.map(q => q.h)), lo = Math.min(...V.map(q => q.l)); const pad = Math.max((hi - lo) * .1, 12); hi += pad; lo -= pad; const y = v => 6 + (hi - v) / (hi - lo) * (ph - 12), x = i => (i + .5) * st, inv = v => hi - (v - 6) / (ph - 12) * (hi - lo);
+    const raw = (hi - lo) / (ph / 52), mag = [5, 10, 20, 25, 50, 100, 200, 250, 500, 1000, 2000].find(m => m >= raw) || 5000; g.strokeStyle = ln; g.lineWidth = 1; g.textAlign = 'left'; for (let v = Math.ceil(lo / mag) * mag; v < hi; v += mag) { const q = Math.round(y(v)) + .5; g.beginPath(); g.moveTo(0, q); g.lineTo(W - R, q); g.stroke(); g.fillStyle = soft; g.fillText(v.toLocaleString('en-IN'), W - R + 7, q); }
+    V.forEach((q, i) => { if (q.s === 0) { const X = Math.round(i * st) + .5; g.beginPath(); g.moveTo(X, 0); g.lineTo(X, H - B); g.stroke(); g.fillStyle = tx; g.fillText(q.d, X + 5, H - B / 2); } else if (st * (12 / this.tf) > 58 && q.s === 12) { g.fillStyle = soft; g.fillText('12:15', x(i) - 14, H - B / 2); } });
+    const mv = Math.max(...V.map(q => q.v)), bw = Math.max(1, Math.min(14, st * .68)); V.forEach((q, i) => { const u = q.c >= q.o; g.fillStyle = u ? up : dn; g.globalAlpha = .34; const vh = q.v / mv * (VH - 8); g.fillRect(x(i) - bw / 2, H - B - vh, bw, vh); g.globalAlpha = 1; const X = Math.round(x(i)); g.fillRect(X - .5, y(q.h), 1, Math.max(1, y(q.l) - y(q.h))); const a = y(Math.max(q.o, q.c)), b = y(Math.min(q.o, q.c)); g.fillRect(x(i) - bw / 2, a, bw, Math.max(1, b - a)); });
+    if (this.avg) { g.strokeStyle = css('--avg'); g.lineWidth = 1.5; g.beginPath(); ema.forEach((v, i) => i ? g.lineTo(x(i), y(v)) : g.moveTo(x(i), y(v))); g.stroke(); }
+    const tag = (v, t, col, ink) => { const q = Math.max(9, Math.min(ph - 9, y(v))); g.fillStyle = col; g.fillRect(W - R, q - 9.5, R, 19); g.fillStyle = ink || '#fff'; g.font = '700 12px "Public Sans",sans-serif'; g.fillText(t, W - R + 6, q + .5); g.font = '500 12px "Public Sans",sans-serif'; }, line = (v, col, dash) => { g.strokeStyle = col; g.lineWidth = 1; g.setLineDash(dash); g.beginPath(); g.moveTo(0, Math.round(y(v)) + .5); g.lineTo(W - R, Math.round(y(v)) + .5); g.stroke(); g.setLineDash([]); };
+    const sh = w.legs.length && !w.done ? E.shape(w.legs) : null; if (sh) for (const b of sh.be) if (b > lo && b < hi) { line(b, css('--even'), [7, 5]); g.fillStyle = css('--even'); g.fillText('Break-even', 6, y(b) - 9); tag(b, f1(b).slice(0, -3), css('--even'), bg); }
+    // where you bought and sold
+    const m0 = V[0].g, seen = {}; for (const m of w.marks) { const j = Math.min(Math.floor(m.t), 124), i = V.findIndex((q, k) => q.g <= j && (!V[k + 1] || V[k + 1].g > j)); if (i < 0 || j < m0 || seen[i + '' + m.side]) continue; seen[i + '' + m.side] = 1; const q = V[i], b = m.side > 0, Y = b ? y(q.l) + 7 : y(q.h) - 7; g.fillStyle = css(b ? '--buy' : '--sell'); g.beginPath(); g.moveTo(x(i), Y); g.lineTo(x(i) - 5, Y + (b ? 9 : -9)); g.lineTo(x(i) + 5, Y + (b ? 9 : -9)); g.fill(); }
+    if (!this.off) { const u = w.px >= V[V.length - 1].o; line(w.px, u ? up : dn, [2, 3]); tag(w.px, f1(w.px), u ? up : dn); }
+    let q = V[V.length - 1], i = V.length - 1; if (this.hover && this.hover[0] < W - R && this.hover[1] < H - B) { i = Math.max(0, Math.min(V.length - 1, Math.floor(this.hover[0] / st))); q = V[i]; const X = Math.round(x(i)) + .5, Y = Math.round(this.hover[1]) + .5; g.strokeStyle = soft; g.setLineDash([4, 4]); g.beginPath(); g.moveTo(X, 0); g.lineTo(X, H - B); if (Y < ph) { g.moveTo(0, Y); g.lineTo(W - R, Y); } g.stroke(); g.setLineDash([]); if (Y < ph) tag(inv(Y), f1(inv(Y)), css('--tx'), bg); const M = 555 + 15 * q.s, t = Math.floor(M / 60) + ':' + String(M % 60).padStart(2, '0'); g.fillStyle = tx; g.fillRect(Math.min(W - R - 44, X - 22), H - B + 1, 44, B - 3); g.fillStyle = bg; g.textAlign = 'center'; g.fillText(t, Math.min(W - R - 22, X), H - B / 2); g.textAlign = 'left'; }
+    const info = [['O', q.o], ['H', q.h], ['L', q.l], ['C', q.c]]; let X = 8; g.fillStyle = bg; g.globalAlpha = .8; g.fillRect(0, 2, W < 420 ? W - R : 330, 19); g.globalAlpha = 1; const col = q.c >= q.o ? up : dn; for (const [k, v] of info) { g.fillStyle = soft; g.fillText(k, X, 12); X += 12; g.fillStyle = col; const s = W < 420 ? Math.round(v).toLocaleString('en-IN') : f1(v); g.fillText(s, X, 12); X += g.measureText(s).width + 9; }
+    c.setAttribute('aria-label', `Candle chart. The index is at ${f1(w.px)}.`);
+  }
+};
+})();
