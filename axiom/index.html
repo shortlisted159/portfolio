@@ -1,8 +1,8 @@
 <!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>Axiom: mental maths, played fast</title>
-<meta name="description" content="Seven short mental maths games. Beat a friend on the same sums, and fix the ones you keep getting wrong."><meta name="theme-color" content="#FFD21F">
+<meta name="description" content="Seven short mental maths games. Beat a friend on the same sums, and fix the ones you keep getting wrong."><meta name="theme-color" content="#1E5B4B">
 <meta property="og:title" content="Axiom: mental maths, played fast"><meta property="og:description" content="Seven short games. Beat a friend on the same sums."><meta property="og:image" content="https://portfolio-phi-khaki-ld0kixjk2l.vercel.app/axiom/share.jpg"><meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%23FFD21F'/%3E%3Ctext x='32' y='46' text-anchor='middle' font-size='40' font-weight='900' font-family='Arial Black,Arial'%3E%C3%97%3C/text%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%238FB4CB'/%3E%3Ctext x='32' y='46' text-anchor='middle' font-size='40' font-weight='900' font-family='Arial Black,Arial'%3E%C3%97%3C/text%3E%3C/svg%3E">
 <link rel="stylesheet" href="/axiom/styles.css"><link rel="stylesheet" href="/axiom/look.css"></head>
 <body>
   <div class="noise" aria-hidden="true"></div>
@@ -10,6 +10,7 @@
   <canvas id="confetti" aria-hidden="true"></canvas>
 
   <main class="app-shell">
+    <div class="solar" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
     <header class="topbar">
       <button class="wordmark" id="homeButton" aria-label="Return home">AXIOM<span>.</span></button>
       <button class="sound-toggle" id="soundToggle" aria-label="Toggle sound">
@@ -19,57 +20,30 @@
 
     <!-- ============ HOME / HUB ============ -->
     <section id="homeView" class="view active" aria-labelledby="greeting">
-      <div class="hero">
-        <p class="eyebrow" id="dateLabel">WEDNESDAY, DECEMBER 23</p>
-        <h1 id="greeting">Do the sum. Beat the clock.</h1>
-        <p class="hero-copy">Seven short games and one daily set. The sums you miss come back until you know them.</p>
+      <div class="lcd home-lcd">
+        <div class="lcd-row"><span id="dateLabel"></span><span id="streakText"></span></div>
+        <div class="hello" role="img" aria-label="0.7734, which reads hello upside down"><span>0.7734</span></div>
+        <div class="lcd-row"><h1 id="greeting">Do the sum. Beat the clock.</h1><div class="week" id="week"></div></div>
       </div>
 
-      <div class="duel" id="duel" hidden><h2>You have been challenged</h2><p id="duelText"></p><button class="primary-button" id="duelGo"><span>Take them on</span><b>→</b></button></div>
+      <div class="duel" id="duel" hidden><h2>You have been challenged</h2><p id="duelText"></p><button class="primary-button" id="duelGo"><span>Take them on</span></button></div>
 
-      <div class="streak-card">
-        <div>
-          <span class="metric-label">Current streak</span>
-          <div class="streak-number"><strong id="streakCount" class="tnum">0</strong><span>days</span></div>
-        </div>
-        <div class="streak-mark" aria-hidden="true"><i></i><i></i><i></i></div>
+      <button class="primary-button daily" id="dailyButton"><span>Begin today's set</span><b id="dailyStatus">0 of 6</b></button>
+      <div class="goals" id="goals" aria-label="Three goals for today"></div>
+
+      <div class="game-grid" id="gameGrid"></div>
+
+      <div class="row-head"><h2>How hard</h2></div>
+      <div class="difficulty-picker" id="difficultyPicker">
+        <button data-level="adaptive" class="selected">Fits you</button>
+        <button data-level="easy">Easy</button>
+        <button data-level="medium">Medium</button>
+        <button data-level="hard">Hard</button>
       </div>
 
-      <section class="daily-card">
-        <div class="card-topline">
-          <div>
-            <span class="metric-label">Today's set</span>
-            <h2 id="dailyTitle">Daily six</h2>
-          </div>
-          <span class="pill tnum" id="dailyStatus">0 / 6</span>
-        </div>
-        <div class="progress-track"><span id="dailyProgress" style="width: 0%;"></span></div>
-        <div class="domain-row" aria-label="Daily domains">
-          <span>MENTAL MATH</span><span>SEQUENCE</span><span>LOGIC</span><span>TARGET</span>
-        </div>
-        <button class="primary-button" id="dailyButton"><span>Begin today's set</span><b>→</b></button>
-      </section>
-
-      <section class="arcade">
-        <div class="section-heading">
-          <span class="metric-label">Arcade</span>
-          <span class="hint">Play anytime</span>
-        </div>
-        <div class="game-grid" id="gameGrid"></div>
-      </section>
-
-      <section class="difficulty-section">
-        <div class="section-heading">
-          <span class="metric-label">Intensity</span>
-          <button id="statsButton">View record</button>
-        </div>
-        <div class="difficulty-picker" id="difficultyPicker">
-          <button data-level="adaptive" class="selected">Adaptive</button>
-          <button data-level="easy">Easy</button>
-          <button data-level="medium">Medium</button>
-          <button data-level="hard">Hard</button>
-        </div>
-      </section>
+      <div class="row-head"><h2>Your calculators</h2><span id="shelfText"></span></div>
+      <div class="shelf" id="shelf"></div>
+      <button class="text-button" id="statsButton">See your record</button>
     </section>
 
     <!-- ============ GAME ============ -->
@@ -90,11 +64,13 @@
     <section id="resultView" class="view result-view">
       <p class="eyebrow" id="resultEyebrow">Set complete</p>
       <div class="result-seal"><span id="resultScore" class="tnum">0</span><small id="resultUnit">POINTS</small></div>
+      <div class="result-grid cols-3" id="resultGrid"></div>
       <h1 id="resultTitle">Nicely reasoned.</h1>
       <p id="resultCopy">A clean finish.</p>
-      <div class="result-grid cols-3" id="resultGrid"></div>
+      <div class="earned" id="earned"></div>
+      
       <div class="result-actions">
-        <button class="primary-button" id="resultPrimary"><span>Play again</span><b>→</b></button>
+        <button class="primary-button" id="resultPrimary"><span>Play again</span></button>
         <button class="share-button" id="resultShare" hidden>Challenge a friend on the same sums</button>
         <button class="text-button" id="resultHomeButton">Return home</button>
       </div>
@@ -120,6 +96,7 @@
   </main>
 
   <script src="/axiom/app.js"></script>
+  <script src="/axiom/progress.js"></script>
   <script src="/axiom/extra.js"></script>
   <script src="/axiom/games.js"></script>
 

@@ -88,7 +88,8 @@ function effDiff(index, mode){
   const n = Math.max(0, Math.round(state.skill) + (mode === 'daily' ? Math.floor(index/2) : Math.floor(index/4)));
   return n < 2 ? 'easy' : n < 4 ? 'medium' : 'hard';
 }
-function effDiffDaily(i){ if(state.difficulty !== 'adaptive') return state.difficulty; return i < 2 ? 'easy' : i < 4 ? 'medium' : 'hard'; }
+// the daily set is the same six for everyone, whatever the setting
+function effDiffDaily(i){ return i < 2 ? 'easy' : i < 4 ? 'medium' : 'hard'; }
 
 /* ---------- sound + haptics ---------- */
 let audio = null;
@@ -100,13 +101,18 @@ function beep(f, dur, when=0, gain=.05, wave='sine'){
   g.gain.exponentialRampToValueAtTime(.0008, t + dur);
   o.connect(g).connect(audio.destination); o.start(t); o.stop(t + dur + .02);
 }
-function tone(type='correct'){
+/* a clock that stops while the tab is hidden, so a phone call does not eat your minute */
+let hiddenAt = 0, hiddenFor = 0;
+document.addEventListener('visibilitychange', ()=>{ if(document.hidden) hiddenAt = performance.now(); else if(hiddenAt){ hiddenFor += performance.now() - hiddenAt; hiddenAt = 0; } });
+const now = () => (hiddenAt || performance.now()) - hiddenFor;
+
+function tone(type='correct', step=0){
   const hap = { correct:12, combo:[10,20,10], wrong:[18,40,18], win:[12,30,12,30], lose:[30,60,30], tick:4 };
   navigator.vibrate && navigator.vibrate(hap[type] || 10);
   if(!state.sound) return;
   try{ audio = audio || new (window.AudioContext || window.webkitAudioContext)(); if(audio.state === 'suspended') audio.resume(); }catch(e){ return; }
   if(type === 'correct') beep(520,.12);
-  else if(type === 'combo'){ beep(620,.09); beep(840,.1,.06); }
+  else if(type === 'combo'){ const f = 494 * Math.pow(2, Math.min(14, step) / 12); beep(f,.09); beep(f*1.335,.1,.06); }
   else if(type === 'wrong') beep(175,.16,0,.05,'square');
   else if(type === 'tick') beep(320,.04,0,.03);
   else if(type === 'win') [523,659,784,1046].forEach((f,i)=>beep(f,.14,i*.09,.05));
@@ -415,7 +421,8 @@ function makeApi(def, stage, cleanups, opts){
     setSub:(t)=> $('#gameSub').textContent = t,
     setBar:(f)=>{ $('#gameBar').classList.remove('hidden'); $('#gameBar span').style.width = (clamp01(f)*100) + '%'; },
     hideBar:()=> $('#gameBar').classList.add('hidden'),
-    baseLevel: state.difficulty === 'adaptive' ? Math.round(state.skill) : ({easy:1, medium:3, hard:6})[state.difficulty],
+    now, base: ({ adaptive:-1, easy:0, medium:1, hard:2 })[state.difficulty],
+    tap:(b, fn)=>{ let down = false; b.addEventListener('pointerdown', e => { if(e.button || b.disabled) return; down = true; fn(); }); const off = ()=> setTimeout(()=> down = false, 60); b.addEventListener('pointerup', off); b.addEventListener('pointercancel', off); b.addEventListener('pointerleave', off); b.addEventListener('click', ()=>{ if(down){ down = false; return; } fn(); }); },
     finish:(r)=>{ runArr(cleanups); finishGame(def.id, def, r); }
   };
 }
@@ -424,7 +431,7 @@ function launchGame(id, opts = {}){
   const def = gameById(id); if(!def) return;
   AX._runCleanups();
   setAccent('#gameView', def.accent); setAccent('#resultView', def.accent);
-  $('#gameKicker').textContent = def.kicker || def.name.toUpperCase();
+  $('#gameKicker').textContent = def.name;
   $('#gameSub').textContent = def.sub || def.tagline || '';
   $('#gameStat').textContent = ''; $('#gameStat').classList.remove('warn');
   $('#gameBar').classList.remove('hidden'); $('#gameBar span').style.width = '100%';
@@ -452,32 +459,33 @@ function renderResults(accent, o){
   renderResultGrid(o.grid || []);
   $('#resultPrimary span').textContent = o.primaryLabel || 'Play again';
   resultPrimaryHandler = o.primary || goHome;
-  $('#resultShare').hidden = true;
+  $('#resultShare').hidden = !o.share; $('#resultShare').onclick = o.share || null; $('#resultShare').textContent = o.shareLabel || 'Challenge a friend on the same sums';
+  if(AX.showEarned) AX.showEarned(o.earned);
   show('#resultView');
   animateNumber($('#resultScore'), o.score || 0, 650);
 }
 function finishGame(id, def, r){
   if(r.answers){ state.totals.answers += r.answers; if(r.correct){ state.totals.correct += r.correct; state.totals.solved += r.correct; } }
-  let pb = false;
+  let pb = false; const old = state.best[id] || 0;
   if(r.best){ const cur = state.best[id] || 0; if(r.best.value > cur){ state.best[id] = r.best.value; pb = true; } }
   save();
+  const earned = AX.earn(id, r.score, r.reached);
   renderResults(def.accent, {
     eyebrow: r.eyebrow || (def.name + ' complete'),
     score: r.score, unit: r.unit || 'POINTS',
-    title: r.title || 'Done.', copy: r.copy || '',
+    title: pb && old > 0 && !r.keepTitle ? 'Your best yet.' : r.title || 'Done.', copy: (r.copy || '') + (!pb && r.best && old > r.best.value && !r.keepTitle ? ` ${old - r.best.value} short of your best.` : ''), earned, share: r.share,
     grid: (r.grid || []).map(g => (g.pbKey && pb) ? { ...g, pb:true } : g),
     primaryLabel: r.primaryLabel || 'Play again',
     primary: r.primary || (()=> launchGame(id))
   });
-  $('#resultShare').hidden = !r.share; $('#resultShare').onclick = r.share || null;
-  if(pb){ tone('win'); confettiBurst([def.accent]); } else if(r.win){ tone('win'); } else tone('correct');
+    if(pb){ tone('win'); confettiBurst([def.accent]); } else if(r.win){ tone('win'); } else tone('correct');
   updateHome();
 }
 
 /* ============================================================
    CHALLENGE SEQUENCE  (Daily + Brain Teasers)
    ============================================================ */
-function mountMCQ(stage, data, onResolve){
+function mountMCQ(stage, data, commit, next){
   stage.innerHTML = '';
   const wrap = el('div',{class:'puzzle'}, [
     el('div',{class:'puzzle-meta'}, [ el('span',{}, data.type), el('span',{}, data.diffLabel || '') ]),
@@ -488,31 +496,31 @@ function mountMCQ(stage, data, onResolve){
   ]);
   stage.appendChild(wrap);
   const ansEl = wrap.querySelector('.answers'), fb = wrap.querySelector('.feedback');
-  const t0 = performance.now(); let done = false;
+  const t0 = now(); let done = false;
   data.options.forEach(v=>{
     const b = el('button',{}, String(v));
     b.addEventListener('click', ()=>{
       if(done) return; done = true;
       const ok = String(v) === String(data.answer);
-      const elapsed = (performance.now() - t0) / 1000;
+      const elapsed = (now() - t0) / 1000;
       [...ansEl.children].forEach(x => x.disabled = true);
       if(ok){ b.classList.add('correct'); fb.textContent = elapsed < 4 ? 'Decisive.' : 'Correct.'; fb.className = 'feedback good'; }
       else { b.classList.add('wrong');
         const right = [...ansEl.children].find(x => x.textContent === String(data.answer)); if(right) right.classList.add('correct');
         fb.textContent = data.explain ? `Not quite. ${cap(data.explain)}.` : `Answer: ${data.answer}.`; fb.className = 'feedback bad';
       }
-      tone(ok ? 'correct' : 'wrong');
-      setTimeout(()=> onResolve(ok, elapsed), ok ? 650 : 1200);
+      commit(ok, elapsed);
+      setTimeout(next, ok ? 650 : data.explain ? 2300 : 1400);
     });
     ansEl.appendChild(b);
   });
 }
-function mountTargetChallenge(stage, data, onResolve){
-  let done = false, ctl;
+function mountTargetChallenge(stage, data, commit, next){
+  const t0 = now(); let done = false, ctl;
   ctl = buildTargetUI(stage, data.puzzle, {
     diffLabel: data.diffLabel, showGive: true,
-    onSolve: ()=>{ if(done) return; done = true; tone('correct'); ctl.lock(); ctl.setFeedback('Solved.','good'); setTimeout(()=> onResolve(true), 700); },
-    onGiveUp:(sol)=>{ if(done) return; done = true; tone('wrong'); ctl.lock(); ctl.setFeedback(`One way: ${sol}`,'bad'); setTimeout(()=> onResolve(false), 1700); }
+    onSolve: ()=>{ if(done) return; done = true; ctl.lock(); ctl.setFeedback('Solved.','good'); commit(true, (now()-t0)/1000); setTimeout(next, 700); },
+    onGiveUp:(sol)=>{ if(done) return; done = true; ctl.lock(); ctl.setFeedback(`One way: ${sol}`,'bad'); commit(false, (now()-t0)/1000); setTimeout(next, 2300); }
   });
 }
 let seqTimer = null;
@@ -523,7 +531,7 @@ function runChallenges(cfg){
   $('#gameStat').textContent = '00:00'; $('#gameStat').classList.remove('warn');
   $('#gameBar').classList.remove('hidden');
   const stage = $('#stage'); stage.innerHTML = '';
-  let i = cfg.startIndex || 0, score = cfg.startScore || 0, correct = 0, answers = 0, aborted = false;
+  let i = cfg.startIndex || 0, score = cfg.startScore || 0, correct = 0, answers = 0, streak = 0, aborted = false;
   const t0 = Date.now();
   clearInterval(seqTimer);
   seqTimer = setInterval(()=> $('#gameStat').textContent = fmtClock(Date.now() - t0), 500);
@@ -531,21 +539,24 @@ function runChallenges(cfg){
   show('#gameView');
   function step(){
     if(aborted) return;
+    $('#gameSub').textContent = '';
     if(i >= cfg.count){ clearInterval(seqTimer); cfg.onDone({ score, correct, answers, duration:(Date.now()-t0)/1000 }); return; }
-    $('#gameSub').textContent = `Round ${i+1} / ${cfg.count}`;
+    $('#gameSub').textContent = `${i+1} of ${cfg.count}`;
     $('#gameBar span').style.width = `${(i/cfg.count)*100}%`;
     const data = cfg.build(i);
-    const resolve = (ok, elapsed)=>{
-      if(aborted) return;
+    // the answer is saved the moment you tap it, so leaving early cannot undo it
+    const commit = (ok, elapsed)=>{
       answers++;
-      if(ok){ correct++; score += Math.max(40, 120 - Math.floor((elapsed||3)*3)); state.skill = Math.min(5, state.skill + .12); }
-      else state.skill = Math.max(0, state.skill - .16);
-      if(cfg.mode === 'daily'){ const k = today(); state.daily[k] = { ...(state.daily[k]||{}), completed: i+1, score, total: cfg.count }; }
+      if(ok){ correct++; streak++; score += Math.max(40, 120 - Math.floor(elapsed*3)); state.skill = Math.min(5, state.skill + .12); }
+      else { streak = 0; state.skill = Math.max(0, state.skill - .16); }
+      tone(ok ? (streak > 1 ? 'combo' : 'correct') : 'wrong', streak);
+      state.totals.answers++; if(ok){ state.totals.correct++; state.totals.solved++; }
+      if(cfg.mode === 'daily'){ const k = cfg.key, rec = state.daily[k] || {}; state.daily[k] = { completed: i+1, score, total: cfg.count, marks:[...(rec.marks||[]), ok ? 1 : 0], secs:(rec.secs||0) + elapsed }; if(i+1 >= cfg.count) completeStreak(k); }
       save();
-      i++; step();
     };
-    if(data.kind === 'target') mountTargetChallenge(stage, data, resolve);
-    else mountMCQ(stage, data, resolve);
+    const next = ()=>{ if(aborted) return; i++; step(); };
+    if(data.kind === 'target') mountTargetChallenge(stage, data, commit, next);
+    else mountMCQ(stage, data, commit, next);
   }
   step();
 }
@@ -557,11 +568,11 @@ function startTeasers(){
   const gens = [genSequence, genOddOne, genOperator, genRelation, genArithmetic];
   const COUNT = 10;
   runChallenges({
-    kicker:'BRAIN TEASERS', accent: def.accent, count: COUNT, mode:'teasers', startIndex:0,
+    kicker:'Brain Teasers', accent: def.accent, count: COUNT, mode:'teasers', startIndex:0,
     build:(i)=>{ const d = effDiff(i,'teasers'); const data = gens[i % gens.length](r, d); data.diffLabel = diffLabelOf(d); return data; },
     onDone:(s)=>{
       const acc = s.correct / Math.max(1, s.answers);
-      state.totals.answers += s.answers; state.totals.correct += s.correct; state.totals.solved += s.correct;
+      const earned = AX.earn('teasers', s.score, { teased: s.correct });
       let pb = false; if((state.best.teasers || 0) < s.score){ state.best.teasers = s.score; pb = true; }
       save();
       renderResults(def.accent, {
@@ -569,7 +580,7 @@ function startTeasers(){
         title: acc >= .8 ? 'Sharp work.' : acc >= .5 ? 'Good run.' : 'Keep at it.',
         copy: `${s.correct} of ${s.answers} solved.`,
         grid:[ {label:'SOLVED', value:`${s.correct}/${s.answers}`}, {label:'ACCURACY', value:Math.round(acc*100)+'%'}, {label:'BEST', value:state.best.teasers, pb} ],
-        primaryLabel:'Play again', primary:()=> startTeasers()
+        primaryLabel:'Play again', primary:()=> startTeasers(), earned
       });
       if(pb){ tone('win'); confettiBurst([def.accent]); } else tone('correct');
       updateHome();
@@ -596,50 +607,38 @@ function buildDailyChallenge(i, dateKey){
 }
 // a streak that was broken should not still be on the home page
 const liveStreak = () => (state.lastComplete === today() || state.lastComplete === dayBefore(today())) ? state.streak : 0;
-function completeStreak(){
-  const k = today();
+function completeStreak(k = today()){
   if(state.lastComplete === k) return;
   if(state.lastComplete === dayBefore(k)) state.streak++; else state.streak = 1;
   state.lastComplete = k;
   state.bestStreak = Math.max(state.bestStreak, state.streak);
 }
+const DAY = (k) => new Date(k + 'T12:00:00').toLocaleDateString('en-GB', { day:'numeric', month:'short' });
 function startDaily(){
-  const k = today(); const rec = state.daily[k]; const done = rec ? (rec.completed||0) : 0;
-  if(done >= DAILY_COUNT){ showDailyReview(); return; }
+  const k = today(), rec = state.daily[k], done = rec ? (rec.completed||0) : 0;
+  if(done >= DAILY_COUNT){ completeStreak(k); showDaily(k); return; }
   runChallenges({
-    kicker:'DAILY SET', accent:'#141414', count: DAILY_COUNT, mode:'daily',
+    kicker:"Today's set", accent:'#141414', count: DAILY_COUNT, mode:'daily', key:k,
     startIndex: done, startScore: rec ? (rec.score||0) : 0,
     build:(i)=> buildDailyChallenge(i, k),
-    onDone:(s)=> finishDaily(s)
+    onDone:()=> showDaily(k, AX.earn('daily', state.daily[k].score))
   });
 }
-function finishDaily(s){
-  const k = today();
-  completeStreak();
-  const acc = s.correct / Math.max(1, s.answers);
-  state.daily[k] = { completed: DAILY_COUNT, total: DAILY_COUNT, score: s.score, accuracy: acc, duration: s.duration };
-  state.totals.answers += s.answers; state.totals.correct += s.correct; state.totals.solved += s.correct;
-  save();
+function shareDaily(k){
+  const r = state.daily[k], m = r.marks || [], t = Math.round(r.secs||0);
+  AX.send(`Axiom, ${DAY(k)}: ${m.filter(Boolean).length} of 6 in ${Math.floor(t/60)}:${String(t%60).padStart(2,'0')}\n${m.map(x => x ? '■' : '□').join(' ')}\nSame six for everyone today.`, location.origin + location.pathname);
+}
+function showDaily(k, earned){
+  const rec = state.daily[k] || {}, m = rec.marks || [], right = m.length ? m.filter(Boolean).length : Math.round((rec.accuracy||0)*6), secs = rec.secs || rec.duration || 0;
   renderResults('#141414', {
-    eyebrow:'Daily set complete', score:s.score, unit:'POINTS',
-    title: acc >= .8 ? 'Nicely reasoned.' : acc >= .5 ? 'A solid pass.' : 'Come back sharper.',
-    copy:'Today is done. Your streak is safe.',
-    grid:[ {label:'ACCURACY', value:Math.round(acc*100)+'%'}, {label:'PACE', value:Math.round(s.duration/Math.max(1,s.answers))+'s'}, {label:'STREAK', value:state.streak+'d'} ],
-    primaryLabel:'Keep playing', primary:()=> startTeasers()
+    eyebrow: earned ? "Today's set is done" : "You have done today's set", score: rec.score || 0, unit:'points',
+    title: right === 6 ? 'All six.' : right >= 4 ? 'A good day.' : 'Tomorrow is another six.',
+    copy: `New set at midnight. ${liveStreak() > 1 ? liveStreak() + ' days in a row so far.' : 'Come back tomorrow to start a streak.'}`,
+    grid:[ {label:'right', value: right + ' of 6'}, {label:'time', value:fmtClock(secs*1000)}, {label:'best streak', value:state.bestStreak + (state.bestStreak === 1 ? ' day' : ' days')} ],
+    primaryLabel:'Play Lightning', primary:()=> launchGame('lightning'), earned, share: m.length ? ()=> shareDaily(k) : null, shareLabel:"Share today's score"
   });
-  if(acc >= .8){ tone('win'); confettiBurst(); } else tone('correct');
+  if(earned){ tone('win'); if(right >= 5) confettiBurst(); }
   updateHome();
-}
-function showDailyReview(){
-  const rec = state.daily[today()] || {};
-  const acc = rec.accuracy || 0;
-  renderResults('#141414', {
-    eyebrow:"Today's record", score: rec.score || 0, unit:'POINTS',
-    title:'Already done today.',
-    copy:'Come back tomorrow to keep the streak alive.',
-    grid:[ {label:'ACCURACY', value:Math.round(acc*100)+'%'}, {label:'STREAK', value:state.streak+'d'}, {label:'BEST STREAK', value:state.bestStreak+'d'} ],
-    primaryLabel:'Play the arcade', primary:()=> startTeasers()
-  });
 }
 
 /* ============================================================
@@ -653,19 +652,19 @@ function renderHub(){
     const card = el('button',{class:'game-card'});
     card.style.setProperty('--c', def.accent);
     card.innerHTML = `<div class="ico">${def.icon}</div><h3>${def.name}</h3><p>${def.tagline}</p>` +
-      `<div class="best">${def.bestLabel || 'Best'} <b>${best != null ? fmtBest(def, best) : '–'}</b></div>`;
-    card.addEventListener('click', ()=>{ state.plays[def.id] = (state.plays[def.id]||0) + 1; save(); (def.run || (()=>launchGame(def.id)))(); });
+      `<div class="best">${def.note ? def.note() : best ? def.bestLabel + ' ' + fmtBest(def, best) : def.tagline}</div>`;
+    card.addEventListener('click', ()=> AX.play(def.id));
     grid.appendChild(card);
   });
 }
+AX.play = (id)=>{ const def = gameById(id); state.plays[id] = (state.plays[id]||0) + 1; save(); (def.run || (()=>launchGame(id)))(); };
 function updateHome(){
   const k = today(); const rec = state.daily[k] || {}; const done = rec.completed || 0;
-  $('#dateLabel').textContent = new Intl.DateTimeFormat('en',{weekday:'long', month:'long', day:'numeric'}).format(new Date()).toUpperCase();
-  $('#streakCount').textContent = liveStreak();
-  const ds = $('#dailyStatus'); ds.textContent = `${Math.min(done,DAILY_COUNT)} / ${DAILY_COUNT}`; ds.classList.toggle('done', done >= DAILY_COUNT);
-  $('#dailyProgress').style.width = `${Math.min(done,DAILY_COUNT)/DAILY_COUNT*100}%`;
-  $('#dailyTitle').textContent = done >= DAILY_COUNT ? 'Set complete' : 'Daily six';
-  $('#dailyButton span').textContent = done >= DAILY_COUNT ? 'Review today' : done ? 'Continue today' : "Begin today's set";
+  $('#dateLabel').textContent = new Intl.DateTimeFormat('en',{weekday:'long', month:'long', day:'numeric'}).format(new Date());
+  const ls = liveStreak(); $('#streakText').textContent = ls ? `${ls} day${ls === 1 ? '' : 's'} in a row` : '';
+  $('#dailyStatus').textContent = done >= DAILY_COUNT ? 'done' : `${done} of ${DAILY_COUNT}`;
+  $('#dailyButton span').textContent = done >= DAILY_COUNT ? "See today's score" : done ? "Carry on with today's set" : "Today's six";
+  if(AX.homeExtras) AX.homeExtras();
   $$('#difficultyPicker button').forEach(b => b.classList.toggle('selected', b.dataset.level === state.difficulty));
   renderHub();
 }
@@ -724,7 +723,7 @@ function boot(){
 /* ---------- expose ---------- */
 Object.assign(AX, {
   registerGame, launchGame, boot, state, save, updateHome, show, goHome,
-  hash, mulberry32, ri, rf, shuffle, sample, choices,
+  today, now, hash, mulberry32, ri, rf, shuffle, sample, choices,
   el, tone, vibe, flash, confettiBurst, prefersReduced,
   genLightning, genTarget, buildTargetUI, targetEngine:{ generate: genTarget }
 });
