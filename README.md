@@ -8,17 +8,21 @@ A static site with no build step. Vercel deploys every push to `main`, usually w
 
 | | What it is | Live |
 |---|---|---|
-| [Expiry Day](expiry-day/) | Practise option trading for a week with pretend money | [open](https://portfolio-phi-khaki-ld0kixjk2l.vercel.app/expiry-day) |
-| [Axiom](axiom/) | Fast mental maths, with challenge links | [open](https://portfolio-phi-khaki-ld0kixjk2l.vercel.app/axiom) |
-| [Morsel](morsel/) | Eight questions, each with the reason | [open](https://portfolio-phi-khaki-ld0kixjk2l.vercel.app/morsel) |
-| [Barb](barb/) | Chrome extension that finds the lines that sound like a chatbot | [open](https://portfolio-phi-khaki-ld0kixjk2l.vercel.app/barb) |
+| [Expiry Day](expiry-day/) | A trading terminal for one option week, with pretend money | [open](https://portfolio-phi-khaki-ld0kixjk2l.vercel.app/expiry-day) |
+| [Axiom](axiom/) | Mental maths games on an old calculator | [open](https://portfolio-phi-khaki-ld0kixjk2l.vercel.app/axiom) |
+| [Morsel](morsel/) | Eight questions on a picnic blanket, each with the reason | [open](https://portfolio-phi-khaki-ld0kixjk2l.vercel.app/morsel) |
+| [Barb](barb/) | A red pen for posts that sound like a chatbot | [open](https://portfolio-phi-khaki-ld0kixjk2l.vercel.app/barb) |
 | [Dry Run](dry-run/) | See which refunds an agent would have paid by mistake | [open](https://portfolio-phi-khaki-ld0kixjk2l.vercel.app/dry-run) |
 | [Second Listen](second-listen/) | Find the moment a voice agent call went wrong | [open](https://portfolio-phi-khaki-ld0kixjk2l.vercel.app/second-listen) |
+| [Rally](rally/) | Your camera checks your table tennis strokes | [open](https://portfolio-phi-khaki-ld0kixjk2l.vercel.app/rally) |
+| [Tally](tally/) | Six habits on a chalkboard, and a dog who notices | [open](https://portfolio-phi-khaki-ld0kixjk2l.vercel.app/tally) |
 | Shop | What is for sale, and what is free | [open](https://portfolio-phi-khaki-ld0kixjk2l.vercel.app/shop) |
 
 More apps are in [shortlisted159/apps](https://github.com/shortlisted159/apps), and the desk pet is in [Mochi-the-Tamagotchi](https://github.com/shortlisted159/Mochi-the-Tamagotchi).
 
 ![Expiry Day](docs/expiry-day.jpg)
+![Tally](docs/tally.jpg)
+![Axiom](docs/axiom.jpg)
 ![Second Listen](docs/second-listen.jpg)
 
 ## Layout

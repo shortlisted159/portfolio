@@ -1,6 +1,6 @@
 # Morsel
 
-Eight questions in two minutes. Every answer comes with the reason, and the ones you miss come back.
+Eight questions on a picnic blanket, in two minutes. Every answer comes with the reason, and the ones you miss come back.
 
 **Play:** https://portfolio-phi-khaki-ld0kixjk2l.vercel.app/morsel
 
@@ -14,6 +14,7 @@ Eight questions in two minutes. Every answer comes with the reason, and the ones
 ## How it works
 - `bank.js` holds the questions, one line each: level, question, right answer, three wrong ones, the reason
 - `api.js` picks unseen questions from the bank first. When a topic runs out it asks the open sources below
+- `snacks.js` draws the food, one bite at a time
 - `app.js` runs the lesson and the review schedule
 
 To add a question, add a line to `bank.js`.

@@ -1,12 +1,14 @@
 # Barb
 
-A Chrome extension that points at the lines in your draft that sound like a chatbot, a sales pitch, or not like you. It never changes your words.
+A red pen for your drafts. It points at the lines that sound like a chatbot, a sales pitch, or not like you. It never changes your words.
 
-**Try it or download it:** https://portfolio-phi-khaki-ld0kixjk2l.vercel.app/barb
+**Use it in the browser:** https://portfolio-phi-khaki-ld0kixjk2l.vercel.app/barb
 
 ![The Barb page on a computer and a phone](../docs/barb.jpg)
 
-- `index.html` is the page, with a live demo that runs the same `engine.js` as the extension
+- The page is the whole tool. Paste a draft, or teach it how you write. Nothing is sent anywhere
+- The extension does the same inside the LinkedIn, X and Reddit post boxes, which a web page is not allowed to look into
+- `index.html` is the page. It runs the same `engine.js` as the extension
 - `extension/` is the source. Its own README has the details
 - `barb-0.3.2.zip` is the same source, ready to download
 
