@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Second Listen: find out why a voice agent call went wrong</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Four calls, three versions of the same voice agent. See what went wrong, turn it into a test, and decide whether version 2 should ship.">
+<meta property="og:title" content="Second Listen"><meta property="og:description" content="The dashboard says the call went fine. Listen again.">
+<meta property="og:image" content="https://portfolio-phi-khaki-ld0kixjk2l.vercel.app/second-listen/share.jpg"><meta property="og:type" content="website"><meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2315110c'/%3E%3Cpath d='M6 13v6M11 9v14M16 12v8M21 6v20M26 13v6' stroke='%23f0b152' stroke-width='2.6' stroke-linecap='round'/%3E%3C/svg%3E">
+<style>
+@font-face{font-family:Cor;font-weight:400;font-display:swap;src:url(/assets/fonts/cormorant-latin-400-normal.woff2)}
+@font-face{font-family:Cor;font-weight:400;font-style:italic;font-display:swap;src:url(/assets/fonts/cormorant-latin-400-italic.woff2)}
+@font-face{font-family:Han;font-weight:400;font-display:swap;src:url(/assets/fonts/hanken-grotesk-latin-400-normal.woff2)}
+@font-face{font-family:Han;font-weight:600;font-display:swap;src:url(/assets/fonts/hanken-grotesk-latin-600-normal.woff2)}
+:root{color-scheme:dark;--bg:#120f0b;--gl:rgba(255,242,220,.055);--gl2:rgba(255,242,220,.11);--ln:rgba(255,234,200,.15);--ink:#f8f1e5;--soft:#c9bda9;--gold:#f0b152;--sky:#9cc4c9;--bad:#ff9a80;--ok:#a9d69b;--dk:#1b1407}
+*{box-sizing:border-box;min-width:0}body{margin:0;background:radial-gradient(900px 500px at 82% -6%,#56370f,transparent 66%),radial-gradient(700px 620px at -8% 55%,#33190f,transparent 62%),var(--bg);background-attachment:fixed;color:var(--ink);font:17px/1.55 Han,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Cor,Georgia,serif;font-weight:400;line-height:1.02;margin:0;text-wrap:balance}h1{font-size:clamp(50px,8vw,92px);letter-spacing:-.02em}h2{font-size:clamp(36px,5vw,56px);letter-spacing:-.01em}h3{font-size:28px}
+p{margin:0;max-width:64ch}a{color:var(--gold)}.soft{color:var(--soft)}.sm{font-size:15px}[hidden]{display:none!important}
+button{font:inherit;color:inherit;cursor:pointer;background:var(--gl2);border:1px solid var(--ln);border-radius:13px;min-height:44px;padding:8px 16px}button:hover{border-color:var(--gold)}button.go{background:var(--gold);color:var(--dk);border-color:var(--gold);font-weight:600}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}.w{max-width:1160px;margin:auto;padding:0 20px}.g{background:var(--gl);border:1px solid var(--ln);border-radius:24px;backdrop-filter:blur(16px)}
+section{padding:70px 0 0}@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body><main class="w">
+
+<style>
+.hd{padding:44px 0 26px;display:grid;gap:14px}.hd p{font-size:20px}
+.bar{display:flex;flex-wrap:wrap;gap:10px 22px;justify-content:space-between;align-items:center;margin-bottom:12px}
+.tabs{display:flex;flex-wrap:wrap;gap:6px}.tabs button[aria-pressed=true]{background:var(--ink);color:var(--dk);border-color:var(--ink);font-weight:600}
+.stage{padding:20px 22px 16px}.sc{overflow-x:auto;padding-bottom:6px}.tl{position:relative;min-width:940px;height:236px;margin-top:6px}
+.lane{position:absolute;left:0;right:0;height:52px;border-radius:12px;background:rgba(255,255,255,.025)}.lane::before{content:attr(data-n);position:sticky;left:8px;top:0;font-size:13.5px;color:var(--soft);display:inline-block;transform:translateY(-23px)}
+.b{position:absolute;height:52px;border-radius:9px;border:0;min-height:0;padding:0;opacity:.62;transition:opacity .15s}.b.C{top:26px;background:var(--ink)}.b.A{top:104px;background:var(--gold)}.b.T{top:182px;width:12px!important;height:30px;margin:0 0 0 -6px;background:var(--sky);border-radius:6px}
+.b.now,.b:hover{opacity:1}.b.err{opacity:1;box-shadow:0 0 0 3px var(--bad)}
+.sil{position:absolute;top:104px;height:52px;border-radius:9px;background:repeating-linear-gradient(115deg,rgba(255,154,128,.55) 0 5px,transparent 5px 11px)}
+.ov{position:absolute;top:26px;height:130px;background:rgba(255,154,128,.24);border-inline:1px dashed var(--bad)}
+.hd2{position:absolute;top:14px;bottom:0;width:2px;background:var(--bad);pointer-events:none}
+.cap{min-height:58px;margin-top:10px;font-family:Cor,Georgia,serif;font-size:25px;line-height:1.2;max-width:none}.cap b{font:600 14px Han,sans-serif;color:var(--soft);margin-right:8px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.12fr);gap:16px;margin-top:16px;align-items:start}
+.tx{padding:20px 22px;display:grid;gap:9px}.tx div{display:grid;grid-template-columns:44px minmax(0,1fr);gap:8px;font-size:16px}.tx span{color:var(--soft);font-size:14px;padding-top:2px;font-variant-numeric:tabular-nums}.tx .A p{color:#ffd596}.tx .T p{color:var(--sky);font-size:14.5px}.tx .err p{background:rgba(255,154,128,.17);box-shadow:0 0 0 5px rgba(255,154,128,.17);border-radius:3px}
+.fs{display:grid;gap:12px}.f{padding:20px 22px;display:grid;gap:9px}.f h3{display:flex;gap:12px;justify-content:space-between;align-items:baseline}.f h3 button{font:600 15px Han,sans-serif;color:var(--bad);background:none;border:0;padding:0;min-height:30px;flex:none}
+.f dl{margin:0;display:grid;grid-template-columns:104px minmax(0,1fr);gap:6px 12px;font-size:16px}.f dt{color:var(--soft)}.f dd{margin:0}.vote{display:flex;gap:6px;flex-wrap:wrap;align-items:center}.vote button{min-height:38px;padding:4px 13px;font-size:15px}.vote button[aria-pressed=true]{background:var(--ink);color:var(--dk)}
+@media(max-width:860px){.two{grid-template-columns:minmax(0,1fr)}.stage{padding:16px}.f dl{grid-template-columns:1fr;gap:1px}.f dd{margin-bottom:7px}}
+</style>
+<header class="hd"><h1>Second Listen</h1><p>The dashboard says the call went fine. This plays it back, finds the moment it went wrong, and turns that moment into a test.</p></header>
+<div class="bar"><div class="tabs" id="calls" role="group" aria-label="Call"></div><div class="tabs" id="vers" role="group" aria-label="Agent version"></div></div>
+<div class="stage g"><div class="bar" style="margin:0"><p><b id="who" style="font-weight:600"></b> <span class="soft" id="gist"></span></p><button id="play">Play at 3x</button></div><div class="sc" id="sc"><div class="tl" id="tl"></div></div><p class="cap" id="cap" aria-live="off"></p></div>
+<div class="two"><div class="tx g" id="tx"></div><div class="fs" id="fs"></div></div>
+
+<style>
+.nums{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:26px 0 14px}.nums>div{padding:18px 20px}.nums h4{margin:0 0 8px;font:600 15px Han,sans-serif;color:var(--soft)}.nums ol{list-style:none;margin:0;padding:0;display:grid;gap:7px}.nums li{display:grid;grid-template-columns:26px minmax(0,1fr) auto;gap:9px;align-items:center;font-size:15px}.nums i{display:block;height:9px;border-radius:5px;background:var(--gold)}.nums .x{background:var(--bad)}
+table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:13px 16px;border-top:1px solid var(--ln);font-weight:400}thead th{border:0;color:var(--soft);font-size:15px}td{width:15%;font-weight:600}.p{color:var(--ok)}.n{color:var(--bad)}tr.new{background:rgba(255,154,128,.09)}
+.ver{padding:24px 26px;margin-top:14px;display:flex;flex-wrap:wrap;gap:16px 26px;justify-content:space-between;align-items:center;background:linear-gradient(100deg,rgba(255,154,128,.2),rgba(255,154,128,.05))}.ver.ok{background:linear-gradient(100deg,rgba(169,214,155,.2),rgba(169,214,155,.05))}.ver div{flex:1 1 420px;display:grid;gap:7px}
+@media(max-width:860px){.nums{grid-template-columns:1fr 1fr}}@media(max-width:560px){.nums{grid-template-columns:1fr}th,td{padding:11px 8px;font-size:15px}}
+</style>
+<section><h2>Would you ship version 2?</h2><p class="soft" style="margin-top:12px">Version 1 failed these calls, so each failure became a test. Then the team made the agent faster.</p>
+<div class="nums" id="nums"></div><div class="g" style="padding:8px 6px"><table><thead><tr><th scope="col">Test</th><th scope="col">v1</th><th scope="col">v2</th><th scope="col">v3</th></tr></thead><tbody id="tb"></tbody></table></div>
+<div class="ver g" id="ver"><div><h3 id="vT"></h3><p id="vP"></p></div><button class="go" id="add"></button></div></section>
+
+<style>.own{padding:24px;margin-top:22px;display:grid;gap:12px}textarea{width:100%;font:15px/1.6 ui-monospace,Menlo,monospace;color:var(--ink);background:rgba(0,0,0,.32);border:1px solid var(--ln);border-radius:14px;padding:14px}.cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:26px;margin-top:24px}.cols h3{margin-bottom:8px}@media(max-width:800px){.cols{grid-template-columns:minmax(0,1fr)}}footer{padding:70px 0 60px;display:grid;gap:10px}</style>
+<section><h2>Try it on your own call</h2><div class="own g"><p>One line per turn: start and end in seconds, then C for caller, A for agent, or T for a system lookup. It is read in your browser and sent nowhere.</p><label for="ta" class="sm soft">Transcript</label><textarea id="ta" rows="9" spellcheck="false"></textarea><div class="bar" style="margin:0;justify-content:flex-start"><button class="go" id="run">Review this call</button><button id="copy">Copy its tests</button><span id="msg" role="status" class="soft sm"></span></div></div></section>
+
+<section><h2>What the rules cannot hear</h2><div class="cols"><div><h3>What this does</h3><p>Eight plain rules on timings, words and system records. They are cheap enough to run on every call, and you can argue with each one. The requests they recognise here are a short list for a lender.</p></div><div><h3>Where I would use a model</h3><p>The objection under the objection. A cold tone on a sad call. An answer that is correct and useless. Rules miss all of these, so a model should judge them.</p></div><div><h3>When I would trust it</h3><p>Two people label the same 100 calls first. The model can block a release only for the kinds of failure where it agrees with them as often as they agree with each other.</p></div></div></section>
+<footer><p>Built by Sanjukta Singha, who launched a <a href="/voice-agent">voice agent</a> that resolves 92% of 5,000+ calls a month.</p><p class="soft sm">Nila Finance, its callers and all three agent versions are made up for this page. The findings are not: the rules really run on the transcripts you see. <a href="mailto:sanjuktas40@gmail.com">sanjuktas40@gmail.com</a></p></footer>
+</main>
+<script src="/second-listen/engine.js"></script><script src="/second-listen/calls.js"></script>
+<script>
+{
+const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),NM={C:'Caller',A:'Agent',T:'System'};
+const DATA={};for(const c of CALLS){DATA[c.id]={};for(const v of VERS){const t=SL.time(c[v]);DATA[c.id][v]={t,r:SL.review(t)}}}
+let cur='two',ver='v1',own=null,votes={},added=false,tm=null;
+const now=()=>own&&cur==='own'?own:DATA[cur][ver];
+function tabs(){$('calls').innerHTML=CALLS.map(c=>`<button data-c="${c.id}" aria-pressed="${c.id===cur}">${esc(c.n)}</button>`).join('')+(own?`<button data-c="own" aria-pressed="${cur==='own'}">Your call</button>`:'');$('vers').innerHTML=cur==='own'?'':VERS.map(v=>`<button data-v="${v}" aria-pressed="${v===ver}">Version ${v[1]}</button>`).join('')}
+function show(){stop();tabs();const D=now(),{t,r}=D,L=r.len+.6,pc=x=>(x/L*100).toFixed(3)+'%',c=CALLS.find(x=>x.id===cur);
+ $('who').textContent=c?c.who+'.':'Your call.';$('gist').textContent=c?c.g:'';
+ const err={};r.finds.forEach(f=>err[f.i]=1);let h='<div class="lane" data-n="Caller" style="top:26px"></div><div class="lane" data-n="Agent" style="top:104px"></div><div class="lane" data-n="System" style="top:182px;height:30px"></div>';
+ const sp=t.map((x,i)=>({...x,i})).filter(x=>x.who!=='T');
+ sp.forEach((x,k)=>{const p=sp[k-1];if(p&&x.who==='A'&&p.who==='C'){if(x.s-p.e>SL.LIM.reply)h+=`<div class="sil" style="left:${pc(p.e)};width:${pc(x.s-p.e)}" title="Silence"></div>`;if(p.e-x.s>SL.LIM.talkover)h+=`<div class="ov" style="left:${pc(x.s)};width:${pc(p.e-x.s)}"></div>`}});
+ t.forEach((x,i)=>h+=`<button class="b ${x.who}${err[i]?' err':''}" data-i="${i}" style="left:${pc(x.s)};width:${pc(Math.max(.3,x.e-x.s))}" aria-label="${NM[x.who]} at ${SL.clock(x.s)}: ${esc(x.x)}"></button>`);
+ $('tl').innerHTML=h+'<div class="hd2" id="hd" hidden></div>';
+ $('tx').innerHTML=t.map((x,i)=>`<div class="${x.who}${err[i]?' err':''}"><span>${SL.clock(x.s)}</span><p>${esc(x.x)}</p></div>`).join('');
+ const by=[];r.finds.forEach(f=>{const g=by.find(b=>b.c===f.c);g?g.all.push(f):by.push({c:f.c,all:[f]})});
+ $('fs').innerHTML=by.map(b=>{const k=SL.CHECKS[b.c],f=b.all[0],id=cur+ver+b.c;return`<article class="f g"><h3>${esc(k.q)}<button data-go="${f.t}">${b.all.map(x=>SL.clock(x.t)).slice(0,3).join(', ')}</button></h3><p>${esc(f.what)}</p><dl><dt>Instead</dt><dd>${esc(k.fix)}</dd><dt>Measure</dt><dd>${esc(k.m)}</dd></dl><div class="vote" data-id="${id}"><button data-y="1" aria-pressed="${votes[id]===1}">Fair</button><button data-y="0" aria-pressed="${votes[id]===0}">False alarm</button></div></article>`}).join('')||`<article class="f g"><h3>Nothing to fix here</h3><p>Every rule passed${cur==='own'?'. That means these eight rules found nothing, not that the call was good.':'. Try another call, or go back a version to see what changed.'}</p></article>`;
+ tally();cap(null);if(cur!=='own')$('ta').value=SL.text(t)}
+function tally(){const v=Object.values(votes);if(!v.length)return;let e=$('tal');if(!e){e=document.createElement('p');e.id='tal';e.className='soft sm'}e.textContent=`You called ${v.filter(x=>x).length} of ${v.length} fair. That share, for each rule, decides which ones may block a release.`;$('fs').append(e)}
+function cap(i){const x=i==null?null:now().t[i];$('cap').innerHTML=x?`<b>${NM[x.who]}</b>${esc(x.x)}`:'<span class="soft">Press play, or tap a block to read it.</span>';document.querySelectorAll('.b').forEach(b=>b.classList.toggle('now',+b.dataset.i===i))}
+function stop(){cancelAnimationFrame(tm);tm=null;$('play').textContent='Play at 3x';if($('hd'))$('hd').hidden=true}
+function play(from=0){stop();const D=now(),L=D.r.len+.6,t0=performance.now()-from*1000/3,hd=$('hd'),sc=$('sc'),tl=$('tl');hd.hidden=false;$('play').textContent='Stop';let last=-1;const step=n=>{const s=(n-t0)/1000*3;if(s>L)return stop();hd.style.left=s/L*100+'%';let i=-1;D.t.forEach((x,k)=>{if(x.who!=='T'&&x.s<=s&&x.e>=s)i=k});if(i>=0&&i!==last){last=i;cap(i)}const px=s/L*tl.offsetWidth;if(tl.offsetWidth>sc.clientWidth)sc.scrollLeft=px-sc.clientWidth/2;tm=requestAnimationFrame(step)};tm=requestAnimationFrame(step)}
+$('play').onclick=()=>tm?stop():play();
+$('calls').onclick=e=>{const c=e.target.dataset.c;if(c){cur=c;show()}};$('vers').onclick=e=>{const v=e.target.dataset.v;if(v){ver=v;show()}};
+$('tl').onclick=e=>{const i=e.target.dataset.i;if(i!=null){stop();cap(+i)}};
+$('fs').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.go!=null){play(Math.max(0,+b.dataset.go-3));$('sc').scrollIntoView({block:'center',behavior:'smooth'})}else if(b.dataset.y!=null){const id=b.parentNode.dataset.id;votes[id]=+b.dataset.y;b.parentNode.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));tally()}};
+
+// release board, all of it computed from the reviews
+const key=(c,f)=>c+'|'+f,fails=v=>{const s=new Set();CALLS.forEach(c=>DATA[c.id][v].r.finds.forEach(f=>s.add(key(c.id,f.c))));return s},F=Object.fromEntries(VERS.map(v=>[v,fails(v)]));
+const old=[...F.v1],fresh=[...F.v2].filter(k=>!F.v1.has(k)),lab=k=>{const[c,f]=k.split('|');return`${SL.CHECKS[f].n} <span class="soft">in “${esc(CALLS.find(x=>x.id===c).n)}”</span>`};
+const S=VERS.map(v=>{const R=CALLS.map(c=>DATA[c.id][v].r),g=R.flatMap(r=>r.gaps).sort((a,b)=>a-b),a=R.flatMap(r=>r.asked);return{v,mid:g[g.length>>1],max:g[g.length-1],ask:a.length,ok:a.filter(x=>x.ok).length,clean:R.filter(r=>!r.finds.length).length}});
+const bars=(t,f,mx,txt,badf)=>`<div class="g"><h4>${t}</h4><ol>${S.map(s=>`<li>${s.v}<i class="${badf(s)?'x':''}" style="width:${Math.max(3,f(s)/mx*100)}%"></i><b>${txt(s)}</b></li>`).join('')}</ol></div>`;
+$('nums').innerHTML=bars('Usual wait for a reply',s=>s.mid,S[0].max,s=>s.mid.toFixed(1)+' s',s=>s.mid>1.2)+bars('Longest wait',s=>s.max,S[0].max,s=>s.max.toFixed(1)+' s',s=>s.max>1.5)+bars('Requests finished',s=>s.ok,S[0].ask,s=>s.ok+' of '+s.ask,s=>s.ok<s.ask)+bars('Calls with no failure',s=>s.clean,4,s=>s.clean+' of 4',s=>s.clean<4);
+function board(){const rows=[...old,...(added?fresh:[])],pass=v=>rows.filter(k=>!F[v].has(k)).length;$('tb').innerHTML=rows.map(k=>`<tr class="${fresh.includes(k)?'new':''}"><th scope="row">${lab(k)}</th>${VERS.map(v=>F[v].has(k)?'<td class="n">Fail</td>':'<td class="p">Pass</td>').join('')}</tr>`).join('');
+ const V=$('ver');V.classList.toggle('ok',added);
+ if(!added){$('vT').textContent=`It passes all ${old.length} old tests. Do not ship it.`;$('vP').textContent=`Replies are ${(S[0].mid/S[1].mid).toFixed(0)} times faster, and every number above improved. But the rules found ${fresh.length} failures that no test was watching for: it got faster by not waiting for a slow speaker, and by not looking up the amount.`;$('add').textContent='Add both as tests'}
+ else{$('vT').textContent=`Version 3 passes ${pass('v3')} of ${rows.length}. Ship that one.`;$('vP').textContent=`It is ${(S[2].mid-S[1].mid).toFixed(1)} seconds slower than version 2 and right on all four calls. The two failures can never come back quietly.`;$('add').textContent='Go back a step'}}
+$('add').onclick=()=>{added=!added;board()};board();
+$('run').onclick=()=>{const p=SL.parse($('ta').value);if(p.turns.filter(t=>t.who!=='T').length<2){$('msg').textContent='I need at least two turns. Check the format of each line.';return}own={t:p.turns,r:SL.review(p.turns)};cur='own';show();$('msg').textContent=p.bad.length?`Skipped ${p.bad.length} line${p.bad.length>1?'s':''} I could not read: ${p.bad.slice(0,5).join(', ')}.`:'Reviewed. Your call is at the top.';if(!p.bad.length)scrollTo({top:$('calls').offsetTop-20,behavior:'smooth'})};
+$('copy').onclick=async()=>{const p=SL.parse($('ta').value),r=p.turns.length?SL.review(p.turns):{finds:[]},seen={},T=r.finds.filter(f=>!seen[f.c]&&(seen[f.c]=1)).map(f=>({test:SL.CHECKS[f.c].n,at:SL.clock(f.t),failed_because:f.what,must:SL.CHECKS[f.c].fix,measure:SL.CHECKS[f.c].m}));if(!T.length){$('msg').textContent='No failures here, so there is nothing to test yet.';return}const s=JSON.stringify({tests:T,transcript:$('ta').value},null,2);try{await navigator.clipboard.writeText(s);$('msg').textContent=`Copied ${T.length} test${T.length>1?'s':''} with the transcript.`}catch(e){$('ta').value=s;$('msg').textContent='Copy was blocked, so the tests are in the box.'}};
+show();
+}
+</script></body></html>
