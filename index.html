@@ -3121,7 +3121,7 @@ h1,h2,h3,h4{text-wrap:balance}
         <div class="c-stats">
           <div class="c-stat glass"><b>400+</b><span>calls a day, up to 500</span></div>
           <div class="c-stat glass"><b>64</b><span>studio locations</span></div>
-          <div class="c-stat glass"><b>78%</b><span>of inquiries resolved without a human</span></div>
+          <div class="c-stat glass"><b>92%</b><span>of inquiries resolved without a human</span></div>
           <div class="c-stat glass"><b>12 s</b><span>average answer time, down from 47 s</span></div>
         </div>
       </section>
@@ -5728,7 +5728,7 @@ document.addEventListener('click',e=>{ const g=e.target.closest('[data-goto]'); 
   $('rlBar').addEventListener('click',e=>{ const b=e.target.closest('.c-ph'); if(b) rl(+b.dataset.i) }); rl(0);
 
   /* performance */
-  const PF=[['Resolution rate','78%','of inquiries resolved without a human'],['Information accuracy','96%','correct answers in quality review'],['Handling time','3.2 min','against 4.7 min for human staff'],
+  const PF=[['Resolution rate','92%','of inquiries resolved without a human'],['Information accuracy','96%','correct answers in quality review'],['Handling time','3.2 min','against 4.7 min for human staff'],
     ['Lead capture','92%','of new inquiries end with complete contact details'],['Fitness terms','94%','of fitness terminology recognized'],['Capacity','400-500','calls a day across 64 locations']];
   $('cPerf').innerHTML=PF.map(([s,b,t])=>`<div><small>${s}</small><b>${b}</b><span>${t}</span></div>`).join('');
 
