@@ -71,3 +71,6 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
 @media(max-height:700px){.keypad{gap:12px}.keypad button{height:52px}.lt-stage{min-height:150px}.topbar,.sound-toggle{margin-bottom:0}}
 .tiles.few .tile{aspect-ratio:1.5}.puzzle .primary-button{margin-top:18px;justify-content:center}
 @media(max-height:700px){.app-shell:has(#gameView.active) :is(.solar,.topbar){display:none}.game-header{margin-top:6px}.lt-stage{min-height:120px;padding-block:10px}.lt-input{min-height:44px;font-size:42px}.lt-input .caret{height:36px}.keypad button{height:50px}}
+
+.puzzle-meta span{display:inline-block}.puzzle-meta span::first-letter{text-transform:uppercase}
+.lt-combo{margin:2px 0 18px!important;padding:0 2px}.tg-give{min-height:44px;padding:0 12px;font-size:16px!important}.tg-expr.empty{color:#26361F!important;opacity:1}

@@ -188,3 +188,8 @@ body{font:400 18px/1.45 Figtree,system-ui,sans-serif}.disp,h1,h2,#stepT,#setupBi
 @media(max-width:380px){.fl i{width:42px;font-size:44px;line-height:62px}.segs button{font-size:15px}#stepHead{right:138px}}
 @media(prefers-reduced-motion:reduce){#balli{animation:none;left:62%;top:20px}}
 #exit,#mute{z-index:14}.obField input,#customWrap input{font-family:Figtree,sans-serif!important}.obField span{font-size:18px}.obWhy.bad{color:var(--ball)!important;font-weight:700}
+
+/* clear the tail of the y, and use the empty half of the table */
+#tagline{margin-top:clamp(20px,3.4vw,46px)}.fl i{line-height:80px;height:76px;overflow:hidden}
+@media(min-width:760px){#brand h1{font-size:clamp(120px,17vw,190px)}#homeScroll{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:46px;align-content:start}#homeScroll>*{grid-column:1/-1}#tagline{grid-column:1;font-size:22px}#streakRow{grid-column:2;grid-row:3/5;align-self:end;margin:0 0 6px}#editProfile{grid-column:1;justify-self:start}}
+@media(max-width:480px){.seg button{white-space:nowrap;padding-inline:4px;font-size:16px}#segHold button,#segPace button{font-size:15px;letter-spacing:-.01em}}

@@ -14,6 +14,7 @@ For learning only. DALAL 50 is an invented index and the money is not real. Not 
 - Positions that net off as they do at a broker, margin, and a margin call if you run out
 - Exit everything at a loss or a gain that you set. A stop can slip when the market jumps
 - Ten situations with news, twelve ready-made trades and eight short lessons
+- If you already hold something, the strategy picture says it is showing both together
 - A review that splits the result into move, fear, time and costs
 - Close the tab and come back to the same trade. Dark or light
 

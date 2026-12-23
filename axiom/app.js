@@ -204,7 +204,7 @@ function genSequence(r, d){
     const start = ri(r,1,5), m = ri(r,2,3), add = ri(r,1,4); seq = [start]; for(let i=1;i<5;i++) seq.push(seq[seq.length-1]*m + add);
     answer = seq.pop(); rule = `multiply by ${m}, then add ${add}`;
   }
-  return mk('SEQUENCE','Complete the sequence.', seq.join('   ') + '   ?', answer, choices(r, answer, Math.max(10, Math.round(answer*.18))), rule);
+  return mk('SEQUENCE','Complete the sequence.', seq.join(', ') + ', ?', answer, choices(r, answer, Math.max(10, Math.round(answer*.18))), rule);
 }
 
 function genOddOne(r, d){

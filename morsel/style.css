@@ -43,3 +43,4 @@ dialog{border:0;border-radius:4px;padding:24px 22px;width:min(430px,92vw);color:
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 #reviewPlate{grid-row:1/3}
 @media(max-width:859px){#homeView.active{display:flex;flex-direction:column}#side{display:contents}#side .pick{order:3;margin-top:0!important}.topic-grid{margin-top:24px}}
+@media(max-width:600px){#lessonView .dish{width:min(34vw,134px)}}.next{scroll-margin-bottom:22px}

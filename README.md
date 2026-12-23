@@ -30,7 +30,11 @@ More apps are in [shortlisted159/apps](https://github.com/shortlisted159/apps), 
 - `assets/`: images and video, named by content hash. A changed file gets a new name, so the long browser cache never shows a stale image.
 - `shop/`: what is for sale or free, with links to Gumroad
 - `docs/`: screenshots for these READMEs. Not deployed
+- `tests/`: a script that walks every screen and looks for layout faults. Not deployed
 - `vercel.json`: caching for `assets/`, short links
+
+## Checking the layout
+`tests/walk.py` opens every app at 390, 820 and 1366 pixels wide, taps through its screens, and reports text that is cut off, overlapping, too faint or too small. It saves a picture of each step in `tests/out`. Run it after any change to the styles; the file says how. The trading rules and Barb's notes have their own tests in `expiry-day/` and `barb/`.
 
 ## Making changes
 1. Edit `index.html`, or add media to `assets/` and reference it as `assets/<name>`.
