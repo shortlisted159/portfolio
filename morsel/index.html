@@ -1,0 +1,130 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>Morsel: learn something in two minutes</title>
+<meta name="description" content="Eight quick questions on nine topics. Every answer comes with the reason, and the ones you miss come back."><meta name="theme-color" content="#DDEBC8">
+<meta property="og:title" content="Morsel: learn something in two minutes"><meta property="og:description" content="Eight quick questions. Every answer comes with the reason."><meta property="og:image" content="https://portfolio-phi-khaki-ld0kixjk2l.vercel.app/morsel/share.jpg"><meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cmask id='m'%3E%3Crect width='64' height='64' fill='%23fff'/%3E%3Ccircle cx='58' cy='10' r='9'/%3E%3Ccircle cx='45' cy='3' r='8'/%3E%3Ccircle cx='62' cy='24' r='8'/%3E%3C/mask%3E%3Ccircle cx='32' cy='32' r='30' fill='%23C5361F' mask='url(%23m)'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="/morsel/styles.css"><link rel="stylesheet" href="/morsel/look.css"></head>
+<body>
+    <div class="flash-layer" id="flashLayer" aria-hidden="true"></div>
+  <canvas id="confetti" aria-hidden="true"></canvas>
+
+  <div class="overlay" id="overlay"><div class="spinner"></div><p id="overlayMsg">Gathering today's morsels</p></div>
+
+  <main class="app-shell">
+    <header class="topbar">
+      <button class="wordmark" id="homeButton" aria-label="Home">MORSEL<span>.</span></button>
+      <button class="xp-chip" id="aboutButton" aria-label="About and progress">
+        <svg class="spark" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2c.8 3 1.2 3.4 4 4.2-2.8.8-3.2 1.2-4 4.2-.8-3-1.2-3.4-4-4.2 2.8-.8 3.2-1.2 4-4.2Z"></path></svg>
+        <span>Lv&nbsp;<b id="xpChip" class="tnum">1</b></span>
+      </button>
+    </header>
+
+    <!-- ============ HOME ============ -->
+    <section id="homeView" class="view active">
+      <div class="hero">
+        <h1>Eight questions. Two minutes. Something to keep.</h1>
+        <p class="hero-copy">Pick a topic. Every answer comes with the reason, and the ones you miss come back until they stick.</p>
+      </div>
+
+      <div class="stat-strip">
+        <button class="stat ring-stat" id="goalStat">
+          <div class="ring" id="goalRing"><svg viewBox="0 0 56 56" width="56" height="56" aria-hidden="true"><circle cx="28" cy="28" r="22" fill="none" stroke="#2a2e36" stroke-width="5"></circle><circle cx="28" cy="28" r="22" fill="none" stroke="#f2b04e" stroke-width="5" stroke-linecap="round" stroke-dasharray="138.2" stroke-dashoffset="138.2" transform="rotate(-90 28 28)"></circle><text x="28" y="33" text-anchor="middle" font-size="14" fill="#f1eee8" font-weight="600">0</text></svg></div>
+          <div class="stat-label">Daily goal</div>
+          <div class="stat-sub" id="goalSub">0 / 50 XP</div>
+        </button>
+        <div class="stat">
+          <strong id="streakCount" class="tnum">0</strong>
+          <div class="stat-label">Day streak</div>
+          <div class="stat-sub" id="streakSub">best 0</div>
+        </div>
+        <div class="stat">
+          <strong id="levelNum" class="tnum">1</strong>
+          <div class="stat-label" id="levelName">Curious</div>
+          <div class="lvl-bar"><i id="levelBar" style="width: 0%;"></i></div>
+        </div>
+      </div>
+
+      <div class="review" id="review" hidden><h2>Second helping</h2><p id="reviewText"></p><button class="primary-button" id="reviewGo"><span>Try them again</span><b>→</b></button></div>
+
+      <section class="picker-section">
+        <span class="metric-label">Difficulty</span>
+        <div class="seg-pick" id="difficultyPicker">
+          <button data-d="any" class="selected">Any</button>
+          <button data-d="easy">Easy</button>
+          <button data-d="medium">Medium</button>
+          <button data-d="hard">Hard</button>
+        </div>
+      </section>
+
+      <section class="topics">
+        <div class="section-heading">
+          <span class="metric-label">Topics</span>
+          <span class="hint">Tap to begin</span>
+        </div>
+        <div class="topic-grid" id="topicGrid"></div>
+      </section>
+
+      <section class="saved-section" id="savedSection">
+        <div class="section-heading">
+          <span class="metric-label">Saved morsels</span>
+          <button id="seeAllSaved">See all</button>
+        </div>
+        <div class="saved-scroller" id="savedScroller"></div>
+      </section>
+    </section>
+
+    <!-- ============ LESSON ============ -->
+    <section id="lessonView" class="view">
+      <div class="lesson-header">
+        <button class="back-button" id="exitLesson" aria-label="Leave lesson">←</button>
+        <div class="lesson-id">
+          <span id="lessonKicker">SCIENCE</span>
+          <strong id="lessonSub">Question 1</strong>
+        </div>
+        <div class="lesson-count tnum" id="lessonCount">1/8</div>
+      </div>
+      <div class="seg" id="seg" aria-hidden="true"></div>
+      <div class="deck" id="deck"></div>
+    </section>
+
+    <!-- ============ SAVED ============ -->
+    <section id="savedView" class="view">
+      <div class="lesson-header">
+        <button class="back-button" id="exitSaved" aria-label="Back home">←</button>
+        <div class="lesson-id"><span>COLLECTION</span><strong>Saved morsels</strong></div>
+        <div class="lesson-count tnum" id="savedCount"></div>
+      </div>
+      <div id="savedList"></div>
+    </section>
+
+    <!-- ============ RESULT ============ -->
+    <section id="resultView" class="view result-view">
+      <p class="eyebrow" id="resultEyebrow">Lesson complete</p>
+      <div class="milestone" id="resultMilestone"></div>
+      <div class="result-seal"><span id="resultXp" class="tnum">0</span><small>XP EARNED</small></div>
+      <h1 id="resultTitle">Well learned.</h1>
+      <p id="resultCopy">You picked up a few new things.</p>
+      <div class="result-grid" id="resultGrid"></div>
+      <button class="primary-button" id="resultPrimary"><span>Another round</span><b>→</b></button>
+      <button class="text-button" id="resultHomeButton">Back home</button>
+    </section>
+
+    <!-- ============ ABOUT ============ -->
+    <dialog id="aboutDialog">
+      <div class="dialog-head">
+        <div><span class="metric-label">About Morsel</span><h2>Your record</h2></div>
+        <button id="closeAbout" aria-label="Close">×</button>
+      </div>
+      <div class="record" id="aboutRecord"></div>
+      <p>The first questions in each topic were written for Morsel. When you run out, more come from the <a href="https://opentdb.com/" target="_blank" rel="noopener">Open Trivia Database</a> (CC BY-SA 4.0) and <a href="https://the-trivia-api.com/" target="_blank" rel="noopener">The Trivia API</a>, with pictures and summaries from <a href="https://en.wikipedia.org/" target="_blank" rel="noopener">Wikipedia</a> (CC BY-SA).</p>
+      <p>Nothing is stored on a server. Your streak and XP live only in this browser on this device.</p>
+      <button class="danger" id="resetProgress">Reset my progress</button>
+    </dialog>
+  </main>
+
+  <script src="/morsel/bank.js"></script>
+  <script src="/morsel/api.js"></script>
+  <script src="/morsel/app.js"></script>
+
+
+</body></html>
