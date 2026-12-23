@@ -4,22 +4,15 @@
 <meta name="description" content="Four calls, three versions of the same voice agent. See what went wrong, turn it into a test, and decide whether version 2 should ship.">
 <meta property="og:title" content="Second Listen"><meta property="og:description" content="The dashboard says the call went fine. Listen again.">
 <meta property="og:image" content="https://portfolio-phi-khaki-ld0kixjk2l.vercel.app/second-listen/share.jpg"><meta property="og:type" content="website"><meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2315110c'/%3E%3Cpath d='M6 13v6M11 9v14M16 12v8M21 6v20M26 13v6' stroke='%23f0b152' stroke-width='2.6' stroke-linecap='round'/%3E%3C/svg%3E">
-<style>
-@font-face{font-family:Cor;font-weight:400;font-display:swap;src:url(/assets/fonts/cormorant-latin-400-normal.woff2)}
-@font-face{font-family:Cor;font-weight:400;font-style:italic;font-display:swap;src:url(/assets/fonts/cormorant-latin-400-italic.woff2)}
-@font-face{font-family:Han;font-weight:400;font-display:swap;src:url(/assets/fonts/hanken-grotesk-latin-400-normal.woff2)}
-@font-face{font-family:Han;font-weight:600;font-display:swap;src:url(/assets/fonts/hanken-grotesk-latin-600-normal.woff2)}
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%236A2BE2'/%3E%3Cpath d='M6 13v6M11 9v14M16 12v8M21 6v20M26 13v6' stroke='%23fff' stroke-width='2.6' stroke-linecap='round'/%3E%3C/svg%3E"><style>
+@font-face{font-family:"Bit";src:url(/assets/fonts/bitter-latin-wght-normal.woff2) format("woff2");font-weight:100 900;font-display:swap}@font-face{font-family:"Pub";src:url(/assets/fonts/public-sans-latin-wght-normal.woff2) format("woff2");font-weight:100 900;font-display:swap}
 :root{color-scheme:dark;--bg:#120f0b;--gl:rgba(255,242,220,.055);--gl2:rgba(255,242,220,.11);--ln:rgba(255,234,200,.15);--ink:#f8f1e5;--soft:#c9bda9;--gold:#f0b152;--sky:#9cc4c9;--bad:#ff9a80;--ok:#a9d69b;--dk:#1b1407}
-*{box-sizing:border-box;min-width:0}body{margin:0;background:radial-gradient(900px 500px at 82% -6%,#56370f,transparent 66%),radial-gradient(700px 620px at -8% 55%,#33190f,transparent 62%),var(--bg);background-attachment:fixed;color:var(--ink);font:17px/1.55 Han,system-ui,sans-serif;overflow-x:clip}
-h1,h2,h3{font-family:Cor,Georgia,serif;font-weight:400;line-height:1.02;margin:0;text-wrap:balance}h1{font-size:clamp(50px,8vw,92px);letter-spacing:-.02em}h2{font-size:clamp(36px,5vw,56px);letter-spacing:-.01em}h3{font-size:28px}
+*{box-sizing:border-box;min-width:0}body{margin:0;background:radial-gradient(900px 500px at 82% -6%,#56370f,transparent 66%),radial-gradient(700px 620px at -8% 55%,#33190f,transparent 62%),var(--bg);background-attachment:fixed;color:var(--ink);font:17px/1.55 Pub,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Bit,Georgia,serif;font-weight:400;line-height:1.02;margin:0;text-wrap:balance}h1{font-size:clamp(50px,8vw,92px);letter-spacing:-.02em}h2{font-size:clamp(36px,5vw,56px);letter-spacing:-.01em}h3{font-size:28px}
 p{margin:0;max-width:64ch}a{color:var(--gold)}.soft{color:var(--soft)}.sm{font-size:15px}[hidden]{display:none!important}
 button{font:inherit;color:inherit;cursor:pointer;background:var(--gl2);border:1px solid var(--ln);border-radius:13px;min-height:44px;padding:8px 16px}button:hover{border-color:var(--gold)}button.go{background:var(--gold);color:var(--dk);border-color:var(--gold);font-weight:600}
 :focus-visible{outline:2px solid var(--gold);outline-offset:2px}.w{max-width:1160px;margin:auto;padding:0 20px}.g{background:var(--gl);border:1px solid var(--ln);border-radius:24px;backdrop-filter:blur(16px)}
 section{padding:70px 0 0}@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-</style></head><body><main class="w">
-
-<style>
 .hd{padding:44px 0 26px;display:grid;gap:14px}.hd p{font-size:20px}
 .bar{display:flex;flex-wrap:wrap;gap:10px 22px;justify-content:space-between;align-items:center;margin-bottom:12px}
 .tabs{display:flex;flex-wrap:wrap;gap:6px}.tabs button[aria-pressed=true]{background:var(--ink);color:var(--dk);border-color:var(--ink);font-weight:600}
@@ -30,29 +23,36 @@ section{padding:70px 0 0}@media(prefers-reduced-motion:reduce){*,*::before,*::af
 .sil{position:absolute;top:104px;height:52px;border-radius:9px;background:repeating-linear-gradient(115deg,rgba(255,154,128,.55) 0 5px,transparent 5px 11px)}
 .ov{position:absolute;top:26px;height:130px;background:rgba(255,154,128,.24);border-inline:1px dashed var(--bad)}
 .hd2{position:absolute;top:14px;bottom:0;width:2px;background:var(--bad);pointer-events:none}
-.cap{min-height:58px;margin-top:10px;font-family:Cor,Georgia,serif;font-size:25px;line-height:1.2;max-width:none}.cap b{font:600 14px Han,sans-serif;color:var(--soft);margin-right:8px}
+.cap{min-height:58px;margin-top:10px;font-family:Bit,Georgia,serif;font-size:25px;line-height:1.2;max-width:none}.cap b{font:600 14px Pub,sans-serif;color:var(--soft);margin-right:8px}
 .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.12fr);gap:16px;margin-top:16px;align-items:start}
 .tx{padding:20px 22px;display:grid;gap:9px}.tx div{display:grid;grid-template-columns:44px minmax(0,1fr);gap:8px;font-size:16px}.tx span{color:var(--soft);font-size:14px;padding-top:2px;font-variant-numeric:tabular-nums}.tx .A p{color:#ffd596}.tx .T p{color:var(--sky);font-size:14.5px}.tx .err p{background:rgba(255,154,128,.17);box-shadow:0 0 0 5px rgba(255,154,128,.17);border-radius:3px}
-.fs{display:grid;gap:12px}.f{padding:20px 22px;display:grid;gap:9px}.f h3{display:flex;gap:12px;justify-content:space-between;align-items:baseline}.f h3 button{font:600 15px Han,sans-serif;color:var(--bad);background:none;border:0;padding:0;min-height:30px;flex:none}
+.fs{display:grid;gap:12px}.f{padding:20px 22px;display:grid;gap:9px}.f h3{display:flex;gap:12px;justify-content:space-between;align-items:baseline}.f h3 button{font:600 15px Pub,sans-serif;color:var(--bad);background:none;border:0;padding:0;min-height:30px;flex:none}
 .f dl{margin:0;display:grid;grid-template-columns:104px minmax(0,1fr);gap:6px 12px;font-size:16px}.f dt{color:var(--soft)}.f dd{margin:0}.vote{display:flex;gap:6px;flex-wrap:wrap;align-items:center}.vote button{min-height:38px;padding:4px 13px;font-size:15px}.vote button[aria-pressed=true]{background:var(--ink);color:var(--dk)}
 @media(max-width:860px){.two{grid-template-columns:minmax(0,1fr)}.stage{padding:16px}.f dl{grid-template-columns:1fr;gap:1px}.f dd{margin-bottom:7px}}
-</style>
+.nums{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:26px 0 14px}.nums>div{padding:18px 20px}.nums h4{margin:0 0 8px;font:600 15px Pub,sans-serif;color:var(--soft)}.nums ol{list-style:none;margin:0;padding:0;display:grid;gap:7px}.nums li{display:grid;grid-template-columns:26px minmax(0,1fr) auto;gap:9px;align-items:center;font-size:15px}.nums i{display:block;height:9px;border-radius:5px;background:var(--gold)}.nums .x{background:var(--bad)}
+table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:13px 16px;border-top:1px solid var(--ln);font-weight:400}thead th{border:0;color:var(--soft);font-size:15px}td{width:15%;font-weight:600}.p{color:var(--ok)}.n{color:var(--bad)}tr.new{background:rgba(255,154,128,.09)}
+.ver{padding:24px 26px;margin-top:14px;display:flex;flex-wrap:wrap;gap:16px 26px;justify-content:space-between;align-items:center;background:linear-gradient(100deg,rgba(255,154,128,.2),rgba(255,154,128,.05))}.ver.ok{background:linear-gradient(100deg,rgba(169,214,155,.2),rgba(169,214,155,.05))}.ver div{flex:1 1 420px;display:grid;gap:7px}
+@media(max-width:860px){.nums{grid-template-columns:1fr 1fr}}@media(max-width:560px){.nums{grid-template-columns:1fr}th,td{padding:11px 8px;font-size:15px}}
+.own{padding:24px;margin-top:22px;display:grid;gap:12px}textarea{width:100%;font:15px/1.6 ui-monospace,Menlo,monospace;color:var(--ink);background:rgba(0,0,0,.32);border:1px solid var(--ln);border-radius:14px;padding:14px}.cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:26px;margin-top:24px}.cols h3{margin-bottom:8px}@media(max-width:800px){.cols{grid-template-columns:minmax(0,1fr)}}footer{padding:70px 0 60px;display:grid;gap:10px}
+/* its own look */
+:root{color-scheme:light;--bg:#E4DBFB;--gl:#fff;--gl2:#F3EFFD;--ln:#CFC2F0;--ink:#23104A;--soft:#5B4A80;--gold:#6A2BE2;--sky:#00706A;--bad:#C4211C;--ok:#0B6B3F;--dk:#fff}
+body{background:var(--bg)}h1{font-weight:800;letter-spacing:-.045em;line-height:.95}h2{font-weight:750;letter-spacing:-.03em}h3{font-weight:700;font-size:23px;letter-spacing:-.015em}.hd p{max-width:52ch}
+.g{border:0;border-radius:18px;backdrop-filter:none}button{border:0;border-radius:99px;background:#fff;font-weight:600;padding-inline:18px}.g button{background:#EDE6FC}button:hover{background:#D3C5F7}button.go,.g button.go{background:var(--gold)}button.go:hover,.g button.go:hover{background:#4D17B5}
+.tabs button[aria-pressed=true]:hover{background:var(--ink)}.g .vote button[aria-pressed=true],.vote button[aria-pressed=true]{background:var(--ink);color:#fff}.f h3 button,.f h3 button:hover{background:none}
+.lane{background:#F3EFFD}.g .b.C{background:var(--ink)}.g .b.A{background:var(--gold)}.g .b.T{background:var(--sky)}.b{opacity:.75}.sil{background:repeating-linear-gradient(115deg,rgba(196,33,28,.5) 0 5px,transparent 5px 11px)}.ov{background:rgba(196,33,28,.14)}
+.cap{font-weight:500;font-size:23px;line-height:1.35}.tx .A p{color:#5419C4}.tx .err p{background:#FCE4E2;box-shadow:0 0 0 5px #FCE4E2}tr.new{background:#FCEFEE}
+.ver{background:#FBDEDB}.ver.ok{background:#D5F0E0}textarea{background:#F8F5FF;border:1.5px solid var(--ln)}a{color:inherit;text-underline-offset:3px}section>.soft,footer .soft{color:#4A3A6E}:focus-visible{outline:3px solid #C4211C}
+</style></head><body><main class="w">
+
 <header class="hd"><h1>Second Listen</h1><p>The dashboard says the call went fine. This plays it back, finds the moment it went wrong, and turns that moment into a test.</p></header>
 <div class="bar"><div class="tabs" id="calls" role="group" aria-label="Call"></div><div class="tabs" id="vers" role="group" aria-label="Agent version"></div></div>
 <div class="stage g"><div class="bar" style="margin:0"><p><b id="who" style="font-weight:600"></b> <span class="soft" id="gist"></span></p><button id="play">Play at 3x</button></div><div class="sc" id="sc"><div class="tl" id="tl"></div></div><p class="cap" id="cap" aria-live="off"></p></div>
 <div class="two"><div class="tx g" id="tx"></div><div class="fs" id="fs"></div></div>
 
-<style>
-.nums{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:26px 0 14px}.nums>div{padding:18px 20px}.nums h4{margin:0 0 8px;font:600 15px Han,sans-serif;color:var(--soft)}.nums ol{list-style:none;margin:0;padding:0;display:grid;gap:7px}.nums li{display:grid;grid-template-columns:26px minmax(0,1fr) auto;gap:9px;align-items:center;font-size:15px}.nums i{display:block;height:9px;border-radius:5px;background:var(--gold)}.nums .x{background:var(--bad)}
-table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:13px 16px;border-top:1px solid var(--ln);font-weight:400}thead th{border:0;color:var(--soft);font-size:15px}td{width:15%;font-weight:600}.p{color:var(--ok)}.n{color:var(--bad)}tr.new{background:rgba(255,154,128,.09)}
-.ver{padding:24px 26px;margin-top:14px;display:flex;flex-wrap:wrap;gap:16px 26px;justify-content:space-between;align-items:center;background:linear-gradient(100deg,rgba(255,154,128,.2),rgba(255,154,128,.05))}.ver.ok{background:linear-gradient(100deg,rgba(169,214,155,.2),rgba(169,214,155,.05))}.ver div{flex:1 1 420px;display:grid;gap:7px}
-@media(max-width:860px){.nums{grid-template-columns:1fr 1fr}}@media(max-width:560px){.nums{grid-template-columns:1fr}th,td{padding:11px 8px;font-size:15px}}
-</style>
 <section><h2>Would you ship version 2?</h2><p class="soft" style="margin-top:12px">Version 1 failed these calls, so each failure became a test. Then the team made the agent faster.</p>
 <div class="nums" id="nums"></div><div class="g" style="padding:8px 6px"><table><thead><tr><th scope="col">Test</th><th scope="col">v1</th><th scope="col">v2</th><th scope="col">v3</th></tr></thead><tbody id="tb"></tbody></table></div>
 <div class="ver g" id="ver"><div><h3 id="vT"></h3><p id="vP"></p></div><button class="go" id="add"></button></div></section>
 
-<style>.own{padding:24px;margin-top:22px;display:grid;gap:12px}textarea{width:100%;font:15px/1.6 ui-monospace,Menlo,monospace;color:var(--ink);background:rgba(0,0,0,.32);border:1px solid var(--ln);border-radius:14px;padding:14px}.cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:26px;margin-top:24px}.cols h3{margin-bottom:8px}@media(max-width:800px){.cols{grid-template-columns:minmax(0,1fr)}}footer{padding:70px 0 60px;display:grid;gap:10px}</style>
 <section><h2>Try it on your own call</h2><div class="own g"><p>One line per turn: start and end in seconds, then C for caller, A for agent, or T for a system lookup. It is read in your browser and sent nowhere.</p><label for="ta" class="sm soft">Transcript</label><textarea id="ta" rows="9" spellcheck="false"></textarea><div class="bar" style="margin:0;justify-content:flex-start"><button class="go" id="run">Review this call</button><button id="copy">Copy its tests</button><span id="msg" role="status" class="soft sm"></span></div></div></section>
 
 <section><h2>Building one of these?</h2><p class="soft" style="margin-top:12px">Ring it ten times before your client does. The <a href="https://sanjukta12.gumroad.com/l/ten-call-check" target="_blank" rel="noopener">Ten Call Check</a> is a free spreadsheet that says who to be, what to say and what counts as a pass. The <a href="https://sanjukta12.gumroad.com/l/handover-kit" target="_blank" rel="noopener">Handover Kit</a> has 40 calls and costs $15.</p></section>

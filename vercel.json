@@ -1,16 +1,65 @@
 {
   "cleanUrls": true,
   "redirects": [
-    { "source": "/o9", "destination": "/#work", "permanent": false },
-    { "source": "/kenko", "destination": "/#work/kenko", "permanent": false },
-    { "source": "/voice-agent", "destination": "/#work/calling", "permanent": false },
-    { "source": "/ai-inbox", "destination": "/#work/inbox", "permanent": false },
-    { "source": "/blinksync", "destination": "/#work/blinksync", "permanent": false },
-    { "source": "/shipped", "destination": "/#shipped", "permanent": false },
-    { "source": "/writing", "destination": "/#writing", "permanent": false }
+    {
+      "source": "/o9",
+      "destination": "/#work",
+      "permanent": false
+    },
+    {
+      "source": "/kenko",
+      "destination": "/#work/kenko",
+      "permanent": false
+    },
+    {
+      "source": "/voice-agent",
+      "destination": "/#work/calling",
+      "permanent": false
+    },
+    {
+      "source": "/ai-inbox",
+      "destination": "/#work/inbox",
+      "permanent": false
+    },
+    {
+      "source": "/blinksync",
+      "destination": "/#work/blinksync",
+      "permanent": false
+    },
+    {
+      "source": "/shipped",
+      "destination": "/#shipped",
+      "permanent": false
+    },
+    {
+      "source": "/writing",
+      "destination": "/#writing",
+      "permanent": false
+    },
+    {
+      "source": "/barb/barb-0.3.1.zip",
+      "destination": "/barb/barb-0.3.2.zip",
+      "permanent": false
+    }
   ],
   "headers": [
-    { "source": "/assets/(.*)", "headers": [{ "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }] },
-    { "source": "/assets/share.jpg", "headers": [{ "key": "Cache-Control", "value": "public, max-age=3600" }] }
+    {
+      "source": "/assets/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=31536000, immutable"
+        }
+      ]
+    },
+    {
+      "source": "/assets/share.jpg",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=3600"
+        }
+      ]
+    }
   ]
 }

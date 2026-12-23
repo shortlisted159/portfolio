@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "Barb: keep your posts sounding like you",
   "short_name": "Barb",
-  "version": "0.3.1",
+  "version": "0.3.2",
   "description": "Points at the lines in your Reddit reply, X or LinkedIn post that sound like a chatbot, a sales pitch, or not like you. No account.",
   "permissions": [
     "storage"

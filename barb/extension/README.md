@@ -1,4 +1,4 @@
-# Barb 0.3.1
+# Barb 0.3.2
 
 Points at the lines in your Reddit reply, X or LinkedIn post that sound like a chatbot, a sales pitch, or not like you. It underlines them and says why. It never changes your text.
 
@@ -7,6 +7,10 @@ Points at the lines in your Reddit reply, X or LinkedIn post that sound like a c
 2. Press "Load unpacked" and choose this folder
 3. Barb opens its own page. Paste ten posts you wrote, or choose `tweets.js` (X archive) or `Shares.csv` (LinkedIn export)
 4. Start a reply on reddit.com, or a post on x.com or linkedin.com
+
+## New in 0.3.2
+- LinkedIn now opens posts in a window that covered the panel. The panel sits inside it, folded to a small button when there is no room beside it
+- The red line is easier to see in dark mode
 
 ## New in 0.3: Reddit
 - Works in the reply box under a post and on the submit page. Silent in chat and messages
