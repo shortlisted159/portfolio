@@ -1,5 +1,5 @@
 /* ============================================================
-   AXIOM — arcade games
+   AXIOM - arcade games
    Five real-time games. Each registers via AX.registerGame and
    receives an `api` (timers, rng, effects, finish) on start.
    ============================================================ */
@@ -18,7 +18,7 @@ const ICON = {
 };
 
 /* ============================================================
-   1 · LIGHTNING — 60s arithmetic sprint, keypad + combos
+   1 · LIGHTNING - 60s arithmetic sprint, keypad + combos
    ============================================================ */
 reg({
   id:'lightning', order:1, name:'Lightning', kicker:'LIGHTNING', sub:'60-second sprint',
@@ -124,7 +124,7 @@ reg({
 });
 
 /* ============================================================
-   2 · NUMBER RUSH — tap numbers low→high, beat 45s
+   2 · NUMBER RUSH - tap numbers low→high, beat 45s
    ============================================================ */
 reg({
   id:'rush', order:2, name:'Number Rush', kicker:'NUMBER RUSH', sub:'Tap low to high',
@@ -194,7 +194,7 @@ reg({
 });
 
 /* ============================================================
-   3 · RECALL — chimp-style number-position memory
+   3 · RECALL - chimp-style number-position memory
    ============================================================ */
 reg({
   id:'recall', order:3, name:'Recall', kicker:'RECALL', sub:'Memory grid',
@@ -262,7 +262,7 @@ reg({
 });
 
 /* ============================================================
-   4 · MAKE TARGET — build an expression to the target, 90s
+   4 · MAKE TARGET - build an expression to the target, 90s
    ============================================================ */
 reg({
   id:'target', order:4, name:'Make Target', kicker:'MAKE TARGET', sub:'Build the number',
@@ -315,7 +315,7 @@ reg({
 });
 
 /* ============================================================
-   5 · OVER / UNDER — is the next value higher or lower?
+   5 · OVER / UNDER - is the next value higher or lower?
    ============================================================ */
 function genCompare(rng, lvl){
   const t = AX.ri(rng, 0, lvl < 1 ? 1 : lvl < 3 ? 2 : 3);

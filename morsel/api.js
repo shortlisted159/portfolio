@@ -1,5 +1,5 @@
 /* ============================================================
-   MORSEL — data layer
+   MORSEL - data layer
    Our own questions come first (bank.js). When a topic runs out, more are
    fetched live from open sources. Puzzles are generated in the app.
    ============================================================ */

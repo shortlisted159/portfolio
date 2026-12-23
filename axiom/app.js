@@ -1,5 +1,5 @@
 /* ============================================================
-   AXIOM — core engine
+   AXIOM - core engine
    State, RNG, sound, effects, challenge system, target engine,
    game framework, daily ritual, streaks, stats.
    ============================================================ */
@@ -236,7 +236,7 @@ function genRelation(r, d){
   return { kind:'mcq', type:'HIDDEN RULE', instruction:'Apply the rule.', prompt, answer, options: choices(r, answer, d==='hard'?14:8) };
 }
 
-/* fast arithmetic for Lightning — always a non-negative integer answer */
+/* fast arithmetic for Lightning - always a non-negative integer answer */
 function genLightning(r, level){
   const L = Math.min(8, level);
   let a,b,op,answer;

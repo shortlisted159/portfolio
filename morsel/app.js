@@ -1,5 +1,5 @@
 /* ============================================================
-   MORSEL — controller
+   MORSEL - controller
    Orchestrates topics, the lesson deck, results, and light
    on-device progress. All content comes from MorselAPI.
    ============================================================ */
