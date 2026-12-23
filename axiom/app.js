@@ -684,8 +684,11 @@ function openStats(){
 }
 
 /* ---------- routing ---------- */
-function show(id){ $$('.view').forEach(v => v.classList.remove('active')); $(id).classList.add('active'); window.scrollTo(0,0); }
-function goHome(){ AX._runCleanups(); $('#stage').innerHTML = ''; show('#homeView'); updateHome(); }
+function show(id){ $$('.view').forEach(v => v.classList.remove('active')); $(id).classList.add('active'); window.scrollTo(0,0);
+  if(id !== '#homeView' && !(history.state && history.state.in)) history.pushState({ in:1 }, ''); // the phone's back button leaves the game, not the site
+}
+addEventListener('popstate', ()=>{ if(!$('#homeView').classList.contains('active')) goHome(); });
+function goHome(){ if(history.state && history.state.in) history.back(); AX._runCleanups(); $('#stage').innerHTML = ''; show('#homeView'); updateHome(); }
 
 /* ============================================================
    BOOT

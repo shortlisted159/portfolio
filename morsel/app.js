@@ -21,7 +21,7 @@ function el(tag, attrs, kids){
 const STORE = 'morsel-state-v1';
 const base = { xp:0, streak:0, bestStreak:0, lastDay:null, lessons:0, correct:0, answered:0, sound:true, difficulty:'any', seen:[], saved:[], due:{}, dayKey:null, dayXp:0, lastLevel:1, topicStats:{} };
 const GOAL = 50, GAPS = [1, 3, 7, 21];   // days until a missed question comes back, each time you get it right
-let state = (()=>{ try{ return { ...base, ...(JSON.parse(localStorage.getItem(STORE)||'{}')) }; }catch(e){ return { ...base }; } })();
+let state = (()=>{ try{ const fresh = JSON.parse(JSON.stringify(base)), old = JSON.parse(localStorage.getItem(STORE)||'{}') || {}; for(const k in fresh) if(old[k] != null && typeof old[k] === typeof fresh[k] && Array.isArray(old[k]) === Array.isArray(fresh[k]) || k === 'lastDay' || k === 'dayKey') fresh[k] = old[k] ?? fresh[k]; return fresh; }catch(e){ return JSON.parse(JSON.stringify(base)); } })();
 const save = () => { try{ localStorage.setItem(STORE, JSON.stringify(state)); }catch(e){} };
 const todayKey = () => new Date().toLocaleDateString('en-CA');
 const yesterdayKey = () => { const d = new Date(); d.setDate(d.getDate()-1); return d.toLocaleDateString('en-CA'); };
@@ -29,17 +29,9 @@ const yesterdayKey = () => { const d = new Date(); d.setDate(d.getDate()-1); ret
 const rankName = (l) => l>=14 ? 'Polymath' : l>=10 ? 'Savant' : l>=7 ? 'Scholar' : l>=5 ? 'Sharp' : l>=3 ? 'Quick' : 'Curious';
 function levelInfo(xp){ let level=1, span=80, acc=0; while(xp >= acc+span){ acc+=span; level++; span+=40; } return { level, into:xp-acc, span, name:rankName(level) }; }
 function ensureDay(){ const t = todayKey(); if(state.dayKey !== t){ state.dayKey = t; state.dayXp = 0; save(); } }
-function renderRing(host, frac, accent, done){
-  frac = Math.max(0, Math.min(1, frac));
-  const r = 22, c = 2*Math.PI*r, off = c*(1-frac);
-  host.innerHTML =
-    `<svg viewBox="0 0 56 56" width="56" height="56" aria-hidden="true">` +
-    `<circle cx="28" cy="28" r="${r}" fill="none" stroke="#DCE9C8" stroke-width="6"/>` +
-    `<circle cx="28" cy="28" r="${r}" fill="none" stroke="${accent}" stroke-width="5" stroke-linecap="round" stroke-dasharray="${c.toFixed(1)}" stroke-dashoffset="${off.toFixed(1)}" transform="rotate(-90 28 28)"/>` +
-    (done
-      ? `<path d="M20 28l5 5 10-11" fill="none" stroke="${accent}" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>`
-      : `<text x="28" y="33" text-anchor="middle" font-size="14" fill="#3B1730" font-weight="800">${Math.round(frac*100)}</text>`) +
-    `</svg>`;
+function renderGlass(host, frac){
+  const h = 44 * Math.max(0, Math.min(1, frac)), y = 53 - h;
+  host.innerHTML = `<clipPath id="gl"><path d="M5 4h36l-4 48a3 3 0 0 1-3 3H12a3 3 0 0 1-3-3Z"/></clipPath><g clip-path="url(#gl)"><rect width="46" height="58" fill="#DCE8F8"/><rect y="${y}" width="46" height="60" fill="#FF9A1F"/><rect y="${y}" width="46" height="3" fill="#FFC46B"/></g><path d="M5 4h36l-4 48a3 3 0 0 1-3 3H12a3 3 0 0 1-3-3Z" fill="none" stroke="#14213D" stroke-width="2.4"/><path d="M30 2 24 40" stroke="#D92B1A" stroke-width="3.4" stroke-linecap="round"/>`;
 }
 
 /* ---------- effects ---------- */
@@ -55,7 +47,6 @@ function tone(type){
   else if(type==='wrong') b(170,.16,0,.05,'square');
   else if(type==='win') [523,659,784,1046].forEach((f,i)=>b(f,.14,i*.09));
 }
-function flash(color){ if(prefersReduced()) return; const f=$('#flashLayer'); f.style.background=`radial-gradient(circle at 50% 42%, ${color}, transparent 70%)`; f.classList.remove('on'); void f.offsetWidth; f.classList.add('on'); }
 function confettiBurst(colors){
   if(prefersReduced()) return; const c=$('#confetti'); if(!c) return; const ctx=c.getContext('2d');
   const dpr=Math.min(2,window.devicePixelRatio||1); c.width=innerWidth*dpr; c.height=innerHeight*dpr; ctx.setTransform(dpr,0,0,dpr,0,0);
@@ -69,9 +60,14 @@ function confettiBurst(colors){
 function animateNumber(node,to,ms=650){ to=Math.round(to); if(prefersReduced()){node.textContent=to;return;} const s=performance.now(); (function step(t){ const p=Math.min(1,(t-s)/ms); node.textContent=Math.round(to*(1-Math.pow(1-p,3))); if(p<1) requestAnimationFrame(step); })(s); }
 
 /* ---------- routing / overlay ---------- */
-function show(id){ $$('.view').forEach(v=>v.classList.remove('active')); $(id).classList.add('active'); window.scrollTo(0,0); }
+function show(id){
+  $$('.view').forEach(v=>v.classList.remove('active')); $(id).classList.add('active'); window.scrollTo(0,0);
+  // the phone's back button goes back to the table, not off the site
+  if(id !== '#homeView' && !(history.state && history.state.in)) history.pushState({ in:1 }, '');
+}
+addEventListener('popstate', ()=>{ if(!$('#homeView').classList.contains('active')) goHome(); });
 function setAccent(target, color){ const n = typeof target==='string'?$(target):target; if(n) n.style.setProperty('--accent', color); }
-function showOverlay(msg){ $('#overlayMsg').textContent = msg || 'Loading'; $('#overlay').classList.add('show'); }
+function showOverlay(msg, id){ $('#overlayPlate').innerHTML = Snack.plate(id || (L && L.topic.id) || 'physics'); $('#overlayMsg').textContent = msg || 'Loading'; $('#overlay').classList.add('show'); }
 function hideOverlay(){ $('#overlay').classList.remove('show'); }
 
 /* ---------- picture: a real one from Wikipedia, or none ---------- */
@@ -88,28 +84,18 @@ function renderHome(){
   ensureDay();
   const li = levelInfo(state.xp);
   $('#xpChip').textContent = li.level;
-  $('#streakCount').textContent = (state.lastDay === todayKey() || state.lastDay === yesterdayKey()) ? state.streak : 0;
-  $('#streakSub').textContent = 'best ' + state.bestStreak;
-  $('#levelNum').textContent = li.level;
-  $('#levelName').textContent = li.name;
-  $('#levelBar').style.width = Math.round(li.into / li.span * 100) + '%';
-  const goalDone = state.dayXp >= GOAL;
-  renderRing($('#goalRing'), state.dayXp / GOAL, '#C5361F', goalDone);
-  $('#goalSub').textContent = goalDone ? 'Complete' : state.dayXp + ' / ' + GOAL + ' XP';
+  const run = (state.lastDay === todayKey() || state.lastDay === yesterdayKey()) ? state.streak : 0, done = state.dayXp >= GOAL;
+  renderGlass($('#glass'), state.dayXp / GOAL);
+  $('#goalText').textContent = done ? 'Glass full for today' : `${state.dayXp} of ${GOAL} points today`;
+  $('#goalSub').textContent = run ? `${run} day${run === 1 ? '' : 's'} in a row${done ? '' : '. Fill it to keep going'}` : 'Fill the glass to start a streak';
   $$('#difficultyPicker button').forEach(b => b.classList.toggle('selected', b.dataset.d === state.difficulty));
   const due = dueNow(), all = Object.keys(state.due || {}).length; $('#review').hidden = !all;
   $('#reviewText').textContent = due.length ? due.length + (due.length === 1 ? ' question you missed is' : ' questions you missed are') + ' ready to try again.' : all + ' waiting. The next one comes back ' + nextDue() + '.';
-  $('#reviewGo').hidden = !due.length;
+  $('#reviewGo').hidden = !due.length; $('#reviewPlate').innerHTML = Snack.plate('review');
   const grid = $('#topicGrid'); grid.innerHTML = '';
   API.TOPICS.forEach(topic=>{
-    const ts = state.topicStats[topic.id];
-    const card = el('button',{class:'topic-card'});
-    card.style.setProperty('--c', topic.accent);
-    let html = `<div class="ico">${topic.icon}</div><h3>${topic.name}</h3><p>${topic.blurb}</p>`;
-    if(ts && ts.lessons){
-      html += `<div class="tprog"><span>${ts.lessons} done \u00b7 ${ts.bestAcc}% best</span><i style="width:${ts.bestAcc}%"></i></div>`;
-    }
-    card.innerHTML = html;
+    const ts = state.topicStats[topic.id], card = el('button',{class:'topic-card'});
+    card.innerHTML = Snack.plate(topic.id) + `<span class="tag"><h3>${topic.name}</h3><p>${ts && ts.lessons ? 'best ' + Math.round(ts.bestAcc/100*SIZE) + ' of ' + SIZE : topic.blurb}</p></span>`;
     card.addEventListener('click', ()=> startLesson(topic));
     grid.appendChild(card);
   });
@@ -120,16 +106,19 @@ function renderHome(){
    LESSON
    ============================================================ */
 const SIZE = 8;
-let L = null; // active lesson
+let L = null, visit = 0; // active lesson, and a counter so a slow load cannot open after you left
 
+let busy = false;
 async function startLesson(topic){
-  showOverlay('Getting your ' + topic.name + ' questions');
+  if(busy) return; busy = true; const mine = ++visit;
+  showOverlay('Making your ' + topic.name.toLowerCase().replace('ai &','AI &'), topic.id);
   setAccent('#lessonView', topic.accent); setAccent('#resultView', topic.accent);
   const diff = state.difficulty === 'any' ? '' : state.difficulty;
   const seen = new Set(state.seen);
   try{
     const qs = await API.fetchQuestions(topic, SIZE, diff, seen);
     if(!qs.length) throw new Error('No questions could be loaded. Check your connection and try again.');
+    if(mine !== visit) return;
     const items = qs.map((q, idx)=>{
       const it = { q, idx, fact: undefined };
       if(q.isPuzzle || q.why){ it.fact = null; it.factPromise = Promise.resolve(null); }
@@ -144,10 +133,11 @@ async function startLesson(topic){
     show('#lessonView');
     renderQuestion(0);
   }catch(err){
+    if(mine !== visit) return;
     hideOverlay();
     show('#lessonView');
     renderLessonError(topic, err.message || 'Something went wrong.');
-  }
+  }finally{ busy = false; }
 }
 
 /* ---------- missed questions come back ---------- */
@@ -168,27 +158,19 @@ function startReview(){
   show('#lessonView'); renderQuestion(0);
 }
 
-function renderSeg(){
-  const seg = $('#seg'); seg.innerHTML = '';
-  for(let i=0;i<L.items.length;i++){
-    const cls = i < L.index ? 'on' : (i === L.index ? 'half' : '');
-    seg.appendChild(el('i',{class:cls}));
-  }
-}
+const dish = (host, eaten, move)=>{ host.innerHTML = Snack.plate(L.topic.id, eaten, L.items.length); host.className = 'dish'; if(move){ void host.offsetWidth; host.classList.add(move); } };
 const diffBonus = (d) => d === 'hard' ? 10 : d === 'medium' ? 5 : 0;
 const KEYS = ['A','B','C','D','E','F'];
 
 function renderQuestion(i){
   L.index = i;
   const item = L.items[i], q = item.q;
-  $('#lessonKicker').textContent = L.topic.name.toUpperCase();
-  $('#lessonSub').textContent = 'Question ' + (i+1);
-  $('#lessonCount').textContent = (i+1) + '/' + L.items.length;
-  renderSeg();
+  $('#lessonKicker').textContent = L.topic.name;
+  $('#lessonCount').textContent = (i+1) + ' of ' + L.items.length;
+  dish($('#dish'), i);
 
   const deck = $('#deck'); deck.innerHTML = '';
   const card = el('div',{class:'card qcard'});
-  card.append(el('div',{class:'qmeta'}, [ el('span',{}, q.category || L.topic.name), el('span',{}, (q.difficulty||'').toUpperCase()) ]));
   card.append(el('h2',{class:'qtext'}, q.text));
   const opts = el('div',{class:'options'});
   const foot = el('div',{class:'qfeedback'});
@@ -200,19 +182,11 @@ function renderQuestion(i){
       const ok = opt === q.correct;
       L.answered++;
       [...opts.children].forEach(x=> x.disabled = true);
-      if(ok){
-        b.classList.add('correct'); L.correct++; const gain = 10 + diffBonus(q.difficulty); L.xp += gain;
-        foot.textContent = 'Correct. +' + gain + ' XP'; foot.className = 'qfeedback good';
-        flash(L.topic.accent); tone('correct');
-      } else {
-        b.classList.add('wrong');
-        [...opts.children].forEach(x=>{ if(x.lastChild.textContent === q.correct) x.classList.add('correct'); else x.classList.add('dim'); });
-        foot.textContent = 'Answer: ' + q.correct; foot.className = 'qfeedback bad'; tone('wrong');
-      }
-      schedule(q, ok);
-      const cont = el('button',{class:'primary-button'}, [ el('span',{}, 'Continue'), el('b',{html:'&rarr;'}) ]);
-      cont.addEventListener('click', ()=> renderFact(i));
-      card.append(cont); cont.focus({ preventScroll:true }); cont.scrollIntoView({ block:'nearest' });
+      if(ok){ b.classList.add('correct'); L.correct++; L.xp += 10 + diffBonus(q.difficulty); }
+      else { b.classList.add('wrong'); [...opts.children].forEach(x=>{ if(x.lastChild.textContent === q.correct) x.classList.add('correct'); else if(x !== b) x.classList.add('dim'); }); }
+      tone(ok ? 'correct' : 'wrong'); dish($('#dish'), i+1, ok ? 'chomp' : 'sad');
+      schedule(q, ok); settle(i);
+      explain(i, ok, foot);
     });
     opts.appendChild(b);
   });
@@ -220,42 +194,31 @@ function renderQuestion(i){
   deck.appendChild(card);
 }
 
-async function renderFact(i){
-  const item = L.items[i], q = item.q;
-  $('#lessonSub').textContent = 'A morsel to keep';
-  let fact = item.fact;
-  if(fact === undefined){ showOverlay('Finding a fact'); fact = await item.factPromise.catch(()=>null); hideOverlay(); }
-
-  const deck = $('#deck'); deck.innerHTML = '';
-  const card = el('div',{class:'card fcard'});
+/* the reason comes right under the answer, on the same napkin */
+async function explain(i, ok, foot){
+  const item = L.items[i], q = item.q, here = L, last = i >= L.items.length - 1;
+  foot.className = 'qfeedback ' + (ok ? 'good' : 'bad');
+  foot.append(el('h2',{}, ok ? 'Yes.' : 'Not that one.'));
+  const body = el('div'), next = el('button',{class:'primary-button next'}, last ? 'See how you did' : 'Next bite');
+  next.addEventListener('click', ()=>{ if(L !== here) return; last ? finishLesson() : renderQuestion(i+1); });
+  foot.append(body, next); next.focus({ preventScroll:true }); setTimeout(()=> next.scrollIntoView({ block:'nearest', behavior: prefersReduced() ? 'auto' : 'smooth' }), 60);
   if(q.why || q.isPuzzle){
-    card.append(el('h2',{class:'ftitle'}, q.isPuzzle ? 'Why' : q.correct));
-    card.append(el('p',{class:'fext'}, q.why || q.explain));
-    if(q.why){ const f = { title: q.correct, extract: q.why + ' (' + q.text + ')' }; card.append(el('div',{class:'fact-actions'}, [makeSavePill(f)])); }
-  } else if(fact && (fact.image || fact.extract)){
-    if(fact.image) card.append(buildHero(fact.image, fact.title));
-    card.append(el('h2',{class:'ftitle'}, fact.title));
-    if(fact.extract) card.append(el('p',{class:'fext'}, fact.extract));
-    const actions = el('div',{class:'fact-actions'});
-    if(fact.page) actions.append(sourceLink(fact.page));
-    actions.append(makeSavePill(fact)); card.append(actions);
-  } else card.append(el('h2',{class:'ftitle'}, q.correct));
-  const last = i >= L.items.length - 1;
-  const next = el('button',{class:'primary-button next'}, [ el('span',{}, last ? 'Finish lesson' : 'Next question'), el('b',{html:'&rarr;'}) ]);
-  next.addEventListener('click', ()=> last ? finishLesson() : renderQuestion(i+1));
-  card.append(next);
-  deck.appendChild(card);
-  $('#lessonCount').textContent = (i+1) + '/' + L.items.length;
-  renderSeg2(i);
+    body.append(el('p',{class:'fext'}, q.why || q.explain));
+    if(q.why) body.append(el('div',{class:'fact-actions'}, [makeSavePill({ title:q.correct, extract:q.why + ' (' + q.text + ')' })]));
+    return;
+  }
+  const fact = item.fact === undefined ? await item.factPromise.catch(()=>null) : item.fact;
+  if(L !== here || L.index !== i || !fact || !(fact.image || fact.extract)) return;
+  if(fact.image) body.append(buildHero(fact.image, fact.title));
+  if(fact.extract) body.append(el('p',{class:'fext'}, fact.extract));
+  const row = el('div',{class:'fact-actions'}, [makeSavePill(fact)]); if(fact.page) row.append(sourceLink(fact.page)); body.append(row);
 }
-function renderSeg2(i){ const seg=$('#seg'); seg.innerHTML=''; for(let k=0;k<L.items.length;k++) seg.appendChild(el('i',{class: k<=i ? 'on' : ''})); }
 
 function renderLessonError(topic, msg){
   const deck = $('#deck'); deck.innerHTML = '';
-  $('#lessonKicker').textContent = topic.name.toUpperCase(); $('#lessonSub').textContent = 'Try again'; $('#lessonCount').textContent='';
-  $('#seg').innerHTML = '';
-  const box = el('div',{class:'errbox'}, [ el('h2',{}, 'No connection to the sources'), el('p',{}, msg) ]);
-  const retry = el('button',{class:'primary-button'}, [ el('span',{}, 'Retry'), el('b',{html:'&rarr;'}) ]);
+  $('#lessonKicker').textContent = topic.name; $('#lessonCount').textContent = ''; $('#dish').innerHTML = Snack.plate(topic.id, 8, 8);
+  const box = el('div',{class:'errbox'}, [ el('h2',{}, 'The kitchen is closed'), el('p',{}, msg) ]);
+  const retry = el('button',{class:'primary-button'}, 'Try again');
   retry.addEventListener('click', ()=> startLesson(topic));
   box.append(retry);
   deck.append(box, el('button',{class:'text-button'}, 'Back to topics'));
@@ -269,54 +232,38 @@ function completeDay(){
   state.streak = state.lastDay === yesterdayKey() ? state.streak + 1 : 1;
   state.lastDay = t; state.bestStreak = Math.max(state.bestStreak, state.streak);
 }
-function finishLesson(){
-  ensureDay();
-  const acc = L.correct / Math.max(1, L.items.length);
-  const beforeGoal = state.dayXp >= GOAL;
-  const beforeLevel = levelInfo(state.xp).level;
-
-  state.xp += L.xp; state.dayXp += L.xp;
-  state.lessons++; state.correct += L.correct; state.answered += L.answered;
-
-  const ts = state.topicStats[L.topic.id] || { lessons:0, bestAcc:0, correct:0, answered:0 };
-  ts.lessons++; ts.correct += L.correct; ts.answered += L.answered; ts.bestAcc = Math.max(ts.bestAcc, Math.round(acc*100));
-  state.topicStats[L.topic.id] = ts;
-
-  const goalJustMet = !beforeGoal && state.dayXp >= GOAL;
-  if(goalJustMet) completeDay();
-
-  const afterLevel = levelInfo(state.xp).level;
-  const leveledUp = afterLevel > beforeLevel;
-  state.lastLevel = afterLevel;
+/* points count as you earn them, so leaving halfway loses nothing */
+function settle(){
+  ensureDay(); const was = state.dayXp, gain = L.xp - (L.paid||0), right = L.correct - (L.paidRight||0);
+  L.from = L.from || levelInfo(state.xp).level;
+  state.xp += gain; state.dayXp += gain; state.correct += right; state.answered++; L.paid = L.xp; L.paidRight = L.correct;
+  if(was < GOAL && state.dayXp >= GOAL){ completeDay(); L.goal = true; }
   save();
-
-  let milestone = null;
-  if(leveledUp) milestone = 'Level ' + afterLevel + ' \u00b7 ' + rankName(afterLevel);
-  else if(goalJustMet && [3,7,14,30,50,100,200].includes(state.streak)) milestone = state.streak + '-day streak';
-  else if(goalJustMet) milestone = 'Daily goal complete';
-
-  setAccent('#resultView', L.topic.accent);
-  const mEl = $('#resultMilestone');
-  if(milestone){ mEl.textContent = milestone; mEl.hidden = false; } else mEl.hidden = true;
-  $('#resultEyebrow').textContent = L.topic.name + ' complete';
-  $('#resultTitle').textContent = acc >= .8 ? 'Well learned.' : acc >= .5 ? 'Good progress.' : 'Worth a revisit.';
-  $('#resultCopy').textContent = acc >= .8 ? 'You knew most of these.' : 'The ones you missed come back tomorrow, then after 3, 7 and 21 days.';
-  const grid = $('#resultGrid'); grid.innerHTML = '';
-  [ {label:'CORRECT', value:`${L.correct}/${L.items.length}`}, {label:'XP EARNED', value:'+' + L.xp}, {label:'STREAK', value:state.streak + 'd'} ]
-    .forEach(it => grid.appendChild(el('div',{}, [ el('span',{}, it.label), el('strong',{}, it.value) ])));
-  show('#resultView');
-  animateNumber($('#resultXp'), L.xp, 650);
-  $('#xpChip').textContent = afterLevel;
-  if(leveledUp || acc >= .8){ tone('win'); confettiBurst(); } else tone('correct');
+}
+function finishLesson(){
+  const n = L.items.length, acc = L.correct / Math.max(1, n), level = levelInfo(state.xp).level, up = level > (L.from || level), t = L.topic;
+  state.lessons++;
+  if(t.id !== 'review'){ const ts = state.topicStats[t.id] || { lessons:0, bestAcc:0, correct:0, answered:0 }; ts.lessons++; ts.correct += L.correct; ts.answered += L.answered; ts.bestAcc = Math.max(ts.bestAcc, Math.round(acc*100)); state.topicStats[t.id] = ts; }
+  state.lastLevel = level; save();
+  const m = up ? `Level ${level}, ${rankName(level)}` : L.goal ? (state.streak > 1 ? `Glass full, ${state.streak} days in a row` : 'Glass full for today') : '';
+  $('#resultMilestone').textContent = m; $('#resultMilestone').hidden = !m;
+  $('#resultTitle').textContent = L.correct === n ? 'Clean plate.' : acc >= .6 ? `${L.correct} of ${n}. Tasty.` : `${L.correct} of ${n}. Tough one.`;
+  const missed = n - L.correct, back = L.items.some(x => x.q.why);
+  $('#resultCopy').textContent = !missed ? 'Every bite was right.' : back ? `The ${missed === 1 ? 'one' : missed} you missed ${missed === 1 ? 'comes' : 'come'} back tomorrow, then after 3, 7 and 21 days.` : 'Have another go whenever you like.';
+  const bill = $('#resultGrid'); bill.innerHTML = '';
+  [['Right', `${L.correct} of ${n}`], ['Points', L.xp], ['Time', (s => Math.floor(s/60) + ':' + String(s%60).padStart(2,'0'))(Math.round((Date.now()-L.t0)/1000))]].forEach(([a,b]) => bill.append(el('div',{}, [el('span',{}, a), el('strong',{}, String(b))])));
+  $('#resultPrimary').textContent = t.id === 'review' ? 'Back to the table' : 'Another plate';
+  show('#resultView'); dish($('#resultDish'), n); $('#xpChip').textContent = level;
+  if(up || acc >= .8){ tone('win'); confettiBurst(['#D92B1A','#FFC928','#1F7A3F','#2C6BD1','#F48FB4']); } else tone('correct');
 }
 
-function goHome(){ hideOverlay(); L = null; show('#homeView'); renderHome(); }
+function goHome(){ visit++; busy = false; hideOverlay(); L = null; if(history.state && history.state.in) history.back(); show('#homeView'); renderHome(); }
 
 /* ============================================================
    SAVED MORSELS
    ============================================================ */
 function sourceLink(page){
-  return el('a',{class:'fsource', href:page, target:'_blank', rel:'noopener'}, [ document.createTextNode('Source: '), el('u',{}, 'Wikipedia'), document.createTextNode(' \u2197') ]);
+  return el('a',{class:'fsource', href:page, target:'_blank', rel:'noopener'}, [ 'Wikipedia' ]);
 }
 const savedKey = (fact) => fact.page || fact.title;
 const isSaved = (key) => state.saved.some(s => s.key === key);
@@ -327,7 +274,7 @@ function toggleSave(fact){
     state.saved.unshift({ key, title:fact.title, extract:fact.extract||'', image:fact.image||null, page:fact.page||null,
       topic: L ? L.topic.id : null, accent: L ? L.topic.accent : '#A34A00', ts: Date.now() });
     state.saved = state.saved.slice(0, 200);
-    flash(L ? L.topic.accent : '#A34A00'); tone('correct');
+    tone('correct');
   }
   save(); renderSavedSection();
 }
@@ -335,7 +282,7 @@ function makeSavePill(fact){
   const key = savedKey(fact);
   const pill = el('button',{class:'save-pill'});
   const sync = ()=>{ const on = isSaved(key); pill.classList.toggle('on', on);
-    pill.innerHTML = `<svg viewBox="0 0 24 24" width="14" height="14" fill="${on?'currentColor':'none'}" stroke="currentColor" stroke-width="1.7"><path d="M6 3h12a1 1 0 0 1 1 1v17l-7-4-7 4V4a1 1 0 0 1 1-1Z"/></svg><span>${on?'Saved':'Save morsel'}</span>`; };
+    pill.innerHTML = `<svg viewBox="0 0 24 24" width="14" height="14" fill="${on?'currentColor':'none'}" stroke="currentColor" stroke-width="1.7"><path d="M6 3h12a1 1 0 0 1 1 1v17l-7-4-7 4V4a1 1 0 0 1 1-1Z"/></svg><span>${on?'Kept':'Keep this'}</span>`; };
   pill.addEventListener('click', ()=>{ toggleSave(fact); sync(); });
   sync(); return pill;
 }
@@ -343,7 +290,7 @@ function renderSavedSection(){
   const sec = $('#savedSection');
   if(!state.saved.length){ sec.hidden = true; return; }
   sec.hidden = false;
-  $('#seeAllSaved').textContent = 'See all (' + state.saved.length + ')';
+  $('#seeAllSaved').textContent = 'See all ' + state.saved.length;
   const sc = $('#savedScroller'); sc.innerHTML = '';
   state.saved.slice(0, 10).forEach(s=>{
     const c = el('button',{class:'saved-mini'});
@@ -358,7 +305,7 @@ function openSaved(){
   const list = $('#savedList'); list.innerHTML = '';
   $('#savedCount').textContent = state.saved.length ? state.saved.length : '';
   if(!state.saved.length){
-    list.append(el('div',{class:'errbox'}, [ el('h2',{}, 'Nothing saved yet'), el('p',{}, 'Tap Save morsel on any fact card and it will wait for you here.') ]));
+    list.append(el('div',{class:'errbox'}, [ el('h2',{}, 'Nothing saved yet'), el('p',{}, 'Tap Keep this under any answer and it will wait for you here.') ]));
   } else {
     state.saved.forEach(s=>{
       const card = el('div',{class:'card saved-card'});
@@ -390,8 +337,8 @@ function openAbout(){
   const li = levelInfo(state.xp);
   const accPct = state.answered ? Math.round(state.correct/state.answered*100) + '%' : '\u2013';
   $('#aboutRecord').innerHTML =
-    `<div><span>Level</span><b>${li.level} \u00b7 ${li.name}</b></div>` +
-    `<div><span>Total XP</span><b>${state.xp}</b></div>` +
+    `<div><span>Level</span><b>${li.level}, ${li.name}</b></div>` +
+    `<div><span>Points</span><b>${state.xp}</b></div>` +
     `<div><span>Best streak</span><b>${state.bestStreak === 1 ? '1 day' : state.bestStreak + ' days'}</b></div>` +
     `<div><span>Lessons</span><b>${state.lessons}</b></div>` +
     `<div><span>Accuracy</span><b>${accPct}</b></div>`;
@@ -401,7 +348,7 @@ $('#aboutButton').addEventListener('click', openAbout);
 $('#goalStat').addEventListener('click', openAbout);
 $('#closeAbout').addEventListener('click', ()=> $('#aboutDialog').close());
 $('#aboutDialog').addEventListener('click', (e)=>{ if(e.target === $('#aboutDialog')) $('#aboutDialog').close(); });
-$('#resetProgress').addEventListener('click', ()=>{ state = { ...base }; save(); $('#aboutDialog').close(); renderHome(); });
+$('#resetProgress').addEventListener('click', (e)=>{ const b = e.currentTarget; if(!b.dataset.sure){ b.dataset.sure = 1; b.textContent = 'Tap again to erase everything'; setTimeout(()=>{ delete b.dataset.sure; b.textContent = 'Reset my progress'; }, 4000); return; } state = JSON.parse(JSON.stringify(base)); save(); $('#aboutDialog').close(); renderHome(); });
 $('#difficultyPicker').addEventListener('click', (e)=>{ const d = e.target.dataset.d; if(d){ state.difficulty = d; save(); renderHome(); } });
 $('#seeAllSaved').addEventListener('click', openSaved);
 $('#exitSaved').addEventListener('click', goHome);
