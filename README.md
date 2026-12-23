@@ -10,6 +10,7 @@ A static site with no build step. Vercel deploys every push to `main`, usually w
 |---|---|---|
 | [Expiry Day](expiry-day/) | A trading terminal for one option week, with pretend money | [open](https://portfolio-phi-khaki-ld0kixjk2l.vercel.app/expiry-day) |
 | [Axiom](axiom/) | Mental maths games on an old calculator | [open](https://portfolio-phi-khaki-ld0kixjk2l.vercel.app/axiom) |
+| [Polymath](polymath/) | A card catalogue of ideas, and a card on anything you ask for | [open](https://portfolio-phi-khaki-ld0kixjk2l.vercel.app/polymath) |
 | [Morsel](morsel/) | Eight questions on a picnic blanket, each with the reason | [open](https://portfolio-phi-khaki-ld0kixjk2l.vercel.app/morsel) |
 | [Barb](barb/) | A red pen for posts that sound like a chatbot | [open](https://portfolio-phi-khaki-ld0kixjk2l.vercel.app/barb) |
 | [Dry Run](dry-run/) | See which refunds an agent would have paid by mistake | [open](https://portfolio-phi-khaki-ld0kixjk2l.vercel.app/dry-run) |
@@ -21,6 +22,7 @@ A static site with no build step. Vercel deploys every push to `main`, usually w
 More apps are in [shortlisted159/apps](https://github.com/shortlisted159/apps), and the desk pet is in [Mochi-the-Tamagotchi](https://github.com/shortlisted159/Mochi-the-Tamagotchi).
 
 ![Expiry Day](docs/expiry-day.jpg)
+![Polymath](docs/polymath.jpg)
 ![Tally](docs/tally.jpg)
 ![Axiom](docs/axiom.jpg)
 ![Second Listen](docs/second-listen.jpg)

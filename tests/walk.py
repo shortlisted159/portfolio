@@ -30,6 +30,12 @@ F['dry-run']=(P+'dry-run/',[('home*',[]),('show',[t('Show me all'),w(300)]),('fi
 F['second-listen']=(P+'second-listen/',[('home*',[]),('play',[t('Play at 3x'),w(2500)]),('v2*',[t('Version 2'),c('[aria-label="Call"] button',2),w(300)]),('review*',[t('Review this call'),w(300)])])
 F['rally']=(P+'rally/',[('setup',[]),('home*',[c('#obSkip'),w(400)])])
 F['tally']=(P+'tally/',[('today*',[]),('marks*',[t('Table tennis'),t('Calorie goal'),t('Clean eating'),t('Protein'),t('I slipped'),w(200)]),('streaks*',[c('nav button',1)]),('charts*',[c('nav button',2)]),('cal*',[c('nav button',3)]),('notes',[c('nav button',4)]),('setup',[c('#set'),w(200)])])
+def file_(g):
+    for i in range(14):
+        if g.locator('.filed').count(): break
+        if g.locator('[data-ans]:enabled').count(): g.click('[data-ans="1"]')
+        g.click('#nx'); g.wait_for_timeout(90)
+F['polymath']=(P+'polymath/',[('home*',[]),('drawer*',[c('.drawer',2),w(300)]),('hook',[c('.tray .card',0),w(400)]),('idea',[c('#nx'),w(400)]),('check*',[lambda g:[g.click('#nx') or g.wait_for_timeout(60) for _ in range(5)],c('[data-ans="2"]'),w(300)]),('tell*',[c('#nx'),c('[data-ans="1"]'),c('#nx'),fill('#tell','Two people who each do the sensible thing'),w(300)]),('filed*',[c('#nx'),w(700)]),('threads*',[c('nav [data-go=web]'),w(300)]),('due*',[c('nav [data-go=due]'),w(200)]),('move*',[c('footer .plain'),w(200)])])
 F['shop']=(P+'shop/',[('home*',[])])
 F['portfolio']=(P,[('home*',[]),('shipped*',[t('Shipped'),w(500)]),('play*',[t('Playground'),w(700)]),('writing*',[t('Writing'),w(500)])])
 F['expiry-day-trade']=(P+'expiry-day/',[('chain',[c('.sit button',0),w(300),lambda g:g.locator('.tabs button:visible',has_text='hain').first.click(),w(200)]),('ticket',[lambda g:g.locator('.q.c:visible').nth(6).click(),w(250)]),('limit',[lambda g:g.locator('.seg button:visible',has_text='Limit').click(),w(150)]),('sent',[lambda g:g.locator('.seg button:visible',has_text='Market').click(),c('.send'),w(300)]),('playing',[c('#go'),w(1800)]),('pos',[lambda g:g.locator('.tabs button:visible',has_text='Positions').first.click(),w(200)]),('ord',[lambda g:g.locator('.tabs button:visible',has_text='Orders').first.click(),w(200)]),('review*',[c('.sk',1),w(600)]),('record*',[lambda g:g.locator('nav button',has_text='Record').click(),w(200)])])
