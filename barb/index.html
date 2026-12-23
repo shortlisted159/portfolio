@@ -1,0 +1,60 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Barb: finds the lines that sound like a chatbot</title>
+<meta name="description" content="A free Chrome extension that points at the lines in your draft that sound like a chatbot or a sales pitch. It never changes your words, and nothing leaves your device.">
+<meta property="og:title" content="Barb finds the lines that sound like a chatbot"><meta property="og:description" content="Paste a draft and see. Free, no account, nothing leaves your device."><meta property="og:image" content="https://portfolio-phi-khaki-ld0kixjk2l.vercel.app/barb/share.jpg"><meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/barb/extension/icons/48.png">
+<style>
+@font-face{font-family:Figtree;src:url(/assets/fonts/figtree-latin-wght-normal.woff2) format("woff2");font-weight:300 900;font-display:swap}
+:root{--ink:#17171A;--soft:#4A4A52;--red:#C8102E;--ln:#DCDCE0}*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;background:#fff;color:var(--ink);font:400 18px/1.55 Figtree,system-ui,sans-serif}
+.w{max-width:1080px;margin:auto;padding:0 24px}header{display:flex;justify-content:space-between;align-items:center;padding:22px 0}header b{font-weight:800;font-size:22px;letter-spacing:-.02em}a{color:inherit;text-underline-offset:4px}
+h1{font-weight:800;font-size:clamp(40px,7.2vw,84px);line-height:1;letter-spacing:-.045em;margin:38px 0 20px;max-width:16ch;text-wrap:balance}
+h1 s{white-space:nowrap;text-decoration:line-through .075em var(--red);color:#77777F;font-weight:500}
+.lead{font-size:21px;line-height:1.45;max-width:46ch;margin:0 0 44px;color:var(--soft)}
+h2{font-weight:800;font-size:clamp(27px,3.6vw,38px);line-height:1.08;letter-spacing:-.03em;margin:0 0 14px}h3{font-weight:700;font-size:20px;margin:0 0 4px}p{margin:0 0 14px}
+.desk{border-top:1.5px solid var(--ink);display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr)}
+.page{padding:22px 34px 30px 0;border-right:1.5px solid var(--red)}.page label{font-weight:700;display:block;margin-bottom:10px}.notes{padding:22px 0 30px 34px}
+.box{position:relative;font-size:20px;line-height:1.75}.box pre,.box textarea{font:inherit;letter-spacing:inherit;white-space:pre-wrap;overflow-wrap:break-word;margin:0;padding:0;border:0;width:100%;min-height:300px;display:block}
+.box pre{color:transparent;pointer-events:none}.box mark{color:transparent;background:none;text-decoration:underline 3px var(--red);text-underline-offset:5px}.box mark.on{background:rgba(200,16,46,.13)}
+.box textarea{position:absolute;inset:0;height:100%;background:transparent;color:var(--ink);resize:none;outline:0;overflow:hidden}.box:focus-within{outline:3px solid #1A4FD0;outline-offset:10px}
+.n{padding:0 0 15px}.n q{quotes:none;display:block;font-size:16px;color:var(--soft)}.n b{color:var(--red);display:block;font-weight:700}.n:hover{cursor:default}#count{font-weight:700;margin-bottom:14px}.try{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}
+button,.btn{font:inherit;font-weight:700;font-size:17px;border:1.5px solid var(--ink);background:#fff;color:var(--ink);border-radius:4px;min-height:48px;padding:10px 20px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center}button:hover{background:#F1F1F3}.btn.go{background:var(--red);border-color:var(--red);color:#fff}.btn.go:hover{background:#A60D26}
+button[aria-pressed=true]{background:var(--ink);color:#fff}:focus-visible{outline:3px solid #1A4FD0;outline-offset:3px}
+section{padding:72px 0 0}.get{display:grid;grid-template-columns:1fr 1.25fr;gap:44px}.get ol{margin:0;padding-left:1.2em}.get li{padding:0 0 12px 6px}.soft{color:var(--soft);font-size:16px}
+.does{display:grid;grid-template-columns:repeat(3,1fr);gap:34px}.pol{max-width:68ch}footer{padding:64px 0 50px;color:var(--soft);font-size:16px}
+code{font:600 16px ui-monospace,Menlo,monospace}
+@media(max-width:760px){.desk,.get,.does{grid-template-columns:minmax(0,1fr);gap:0}.page{padding:20px 0 22px;border-right:0;border-bottom:1.5px solid var(--red)}.notes{padding:20px 0 0}.does>div{padding-bottom:18px}.get>div+div{padding-top:22px}.box{font-size:18px}.box pre,.box textarea{min-height:240px}section{padding-top:56px}}
+</style></head><body><div class="w">
+<header><b>Barb</b><a href="#get">Get it free</a></header>
+<h1>Sound like <br><s>a thought leader</s><br> yourself.</h1>
+<p class="lead">Barb sits in the box where you write a post or a reply. It underlines the lines that read like a chatbot or a sales pitch, and tells you what to do about each one. It never changes your words.</p>
+
+<div class="desk"><div class="page"><label for="t">Try it. Type here, or paste a draft.</label>
+<div class="box"><pre id="m" aria-hidden="true"></pre><textarea id="t" spellcheck="false"></textarea></div>
+<div class="try"><button data-d="li" aria-pressed="true">LinkedIn post</button><button data-d="rd" aria-pressed="false">Reddit reply</button><button data-d="ok" aria-pressed="false">A good one</button></div></div>
+<div class="notes" aria-live="polite"><p id="count"></p><div id="n"></div></div></div>
+
+<section class="does"><div><h3>Learns how you write</h3><p>Give it ten old posts. After that it also points at lines that are not like you: too long, too stiff, or full of marks you never use.</p></div>
+<div><h3>Knows Reddit is different</h3><p>There it also catches links, "DM me", praise before the answer, and a reply that ignores the question.</p></div>
+<div><h3>Keeps to itself</h3><p>No account and no tracking. The checking happens on your device, and it stays quiet in messages and chat.</p></div></section>
+
+<section id="get" class="get"><div><h2>Get it</h2><p>Free. Works in Chrome, Edge, Brave and Arc on a computer, on X, LinkedIn and Reddit.</p><p><a class="btn go" href="/barb/barb-0.3.1.zip" download>Download Barb 0.3.1</a></p><p class="soft">It is an early version and not in the Chrome Web Store yet, so you add it by hand. The code is <a href="https://github.com/shortlisted159/portfolio/tree/main/barb/extension">open to read</a>.</p></div>
+<div><ol><li>Unzip the download. Keep the folder, because Chrome reads Barb from it.</li><li>Open <code>chrome://extensions</code> and turn on Developer mode, top right.</li><li>Press "Load unpacked" and choose the folder.</li><li>Barb opens its own page. Paste a few of your old posts there.</li><li>Start a post on X or LinkedIn, or a reply on Reddit.</li></ol></div></section>
+
+<section class="pol"><h2>What it cannot do</h2><p>Barb finds patterns. It cannot tell who wrote something, so please do not use it to judge other people. It reads English only. If one of the sites changes its post box, the panel can stop appearing until I update it.</p></section>
+
+<section class="pol" id="privacy"><h2>Privacy policy</h2><p>Barb reads the draft you are typing on Reddit, X or LinkedIn, on your device, to point at lines in it. On Reddit it also reads the title of the post on your screen, and saves number codes made from your last 30 replies with the page address each was on, so it can warn you about repeats.</p><p>If you teach it your voice, it saves word counts and patterns from those posts in your browser. It does not save the posts. Nothing is sent anywhere. Barb has no server, no account and no analytics.</p><p>Press "Forget my voice" to delete what it learned, or remove the extension to delete everything. The box on this page works the same way: what you type stays in your browser.</p><p>Questions: <a href="mailto:sanjuktas40@gmail.com">sanjuktas40@gmail.com</a>. Last updated 23 December 2026.</p></section>
+<footer>Made by <a href="/">Sanjukta Singha</a>.</footer></div>
+<script src="/barb/extension/engine.js"></script><script>
+const $=i=>document.getElementById(i),t=$('t'),m=$('m'),D={
+li:"I'm thrilled to share that our team shipped a new onboarding flow.\n\nIt's not just a form, it's a game-changing experience. Here's the thing: people want speed, clarity and trust.\n\nWe cut the steps from nine to four, underscoring our commitment to users.\n\nThoughts?",
+rd:"Great question! We help companies test their phone agents every day.\n\nCheck out callcheck.io, it is a seamless way to get started. Happy to DM you the details.",
+ok:"We cut sign-up from nine steps to four. More people finished it, but support tickets went up for two weeks, because we had also removed the page that explained billing.\n\nWe put that page back. I should have asked support before we shipped."};
+let place=null;
+const el=(g,c,x)=>{const e=document.createElement(g);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+function go(){const v=t.value,r=Barb.read(v,null,place);m.replaceChildren();let i=0;r.marks.forEach((k,j)=>{m.append(v.slice(i,k.s));const e=el('mark','',v.slice(k.s,k.e));e.dataset.j=j;m.append(e);i=k.e});m.append(v.slice(i)+'\n');
+const n=r.marks.length;$('count').textContent=r.words<4?'Write a little more.':n?n+(n>1?' lines':' line')+' to look at':'Nothing stands out. Post it.';
+const N=$('n');N.replaceChildren();r.marks.forEach((k,j)=>{const d=el('div','n');k.why.forEach(w=>{d.append(el('b','',w.n),el('span','',w.fix))});if(k.why.length)d.prepend(el('q','',k.x.length>70?k.x.slice(0,67)+'...':k.x));d.onmouseenter=()=>m.querySelector('[data-j="'+j+'"]').classList.add('on');d.onmouseleave=()=>m.querySelector('[data-j="'+j+'"]').classList.remove('on');N.append(d)});
+if(r.words>7&&r.notes.length){r.notes.forEach(x=>N.append(el('p','soft',x)))}}
+t.oninput=go;document.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-d]').forEach(x=>x.setAttribute('aria-pressed',x===b));place=b.dataset.d==='rd'?{reddit:true,title:'How do I test my phone agent before launch?'}:null;t.value=D[b.dataset.d];go()});t.value=D.li;go();
+</script></body></html>
