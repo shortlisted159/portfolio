@@ -2,3 +2,4 @@ docs
 *.md
 expiry-day/test.js
 expiry-day/floor.test.js
+barb/test.js

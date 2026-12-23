@@ -16,5 +16,8 @@ A red pen for your drafts. It points at the lines that sound like a chatbot, a s
 - LinkedIn: finding the post box, reading the draft, underlining and staying out of messages were checked on the real site. The full extension was tested on a copy of that window
 - X and Reddit: tested on copies of their pages only
 
+## Test
+`node barb/test.js` runs drafts that should and should not get a note. Add one there before you change a rule.
+
 ## Releasing a new version
 Change `extension/`, raise the version in `manifest.json`, zip the contents of `extension/`, and update the file name in `index.html`.
