@@ -1784,7 +1784,7 @@ h1,h2,h3,h4{text-wrap:balance}
 .under-txt b{font-size:clamp(36px,4.4vw,54px)}
 
 /* ---------- Company switcher ---------- */
-.chapters{position:sticky;top:calc(env(safe-area-inset-top,0px) + 12px);z-index:22;display:flex;flex-wrap:nowrap;gap:4px;padding:5px;border-radius:999px;justify-self:start;
+.chapters{display:flex;flex-wrap:nowrap;gap:4px;padding:5px;border-radius:999px;justify-self:start;
   background:color-mix(in srgb,var(--bg) 78%,transparent);-webkit-backdrop-filter:blur(18px) saturate(160%);backdrop-filter:blur(18px) saturate(160%);
   border:1px solid var(--chip-edge);box-shadow:0 14px 40px -18px var(--shadow);max-width:100%;overflow-x:auto;scrollbar-width:none}
 .chapters::-webkit-scrollbar{display:none}
@@ -1793,7 +1793,6 @@ h1,h2,h3,h4{text-wrap:balance}
 .chap:hover{color:var(--ink);background:var(--chip-bg)}
 .chap.on{background:var(--gold-soft);color:var(--ink);box-shadow:inset 0 0 0 1px var(--gold)}
 .chap.on small{color:var(--gold)}
-.w-hero:has(.chapters){position:sticky;top:-200px;z-index:21}
 .sw-hint{font-size:13px;color:var(--ink-2);margin-top:-6px}
 
 /* ---------- Writing filter visibility ---------- */
@@ -6412,9 +6411,6 @@ if(current && current!=='Home') mark(current);
 const YRS={'o9 Solutions':'2025 to now','Kenko':'2024 to 2025','blinkSync':'2023'};
 $$('.chap').forEach(c=>{ const y=YRS[c.textContent.trim()]; if(y && !c.querySelector('small')) c.insertAdjacentHTML('beforeend',`<small>${y}</small>`) });
 
-/* keep only the switcher pinned as you scroll */
-function pinSwitch(){ $$('.w-hero').forEach(h=>{ const c=h.querySelector('.chapters'); if(c && c.offsetParent) h.style.top=(-(c.offsetTop-h.offsetTop)+12)+'px' }) }
-addEventListener('resize',pinSwitch); const _go2=go; go=function(...a){ _go2(...a); requestAnimationFrame(pinSwitch) }; pinSwitch();
 
 /* ================= Widget stage ================= */
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
