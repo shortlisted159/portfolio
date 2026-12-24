@@ -1,5 +1,7 @@
 # The Operator
 
+Live: https://the-operator.sanjuktas40.workers.dev/
+
 A live agent for the portfolio. Call it or type to it, and it answers from what the portfolio says. The page is a telephone switchboard: every fact it knows is a socket, and cords plug into the ones an answer came from.
 
 ## What happens on a call

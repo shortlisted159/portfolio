@@ -43,4 +43,6 @@ Old links such as `/axiom` still work. `assets/moved.js` sends people on, and of
 - Fonts are in `assets/fonts/`, so nothing loads from Google.
 
 ## The Operator
+Live: https://the-operator.sanjuktas40.workers.dev/
+
 `operator/` is a live voice and chat agent that answers from this portfolio. It runs on Cloudflare Workers, apart from the site. See [operator/README.md](operator/README.md).

@@ -80,4 +80,15 @@ const N = [
   ['cases', 'Case studies', 'more', '#writing', `Product case studies by Sanjukta: Journeys Redone, on rebuilding Journeys with AI. Bug Bounty, on turning bug fixing at Kenko into a game. Still, a screen by screen look at onboarding. Hunch, a teardown of a polling app. Leverage Edu, an AI university course finder. EduFund, an AI feature for parents saving for education.`],
   ['this', 'This switchboard', 'more', '', `This agent is called the Operator. It is an AI, not Sanjukta. It searches passages from her portfolio by meaning and by keyword, hands the best ones to a language model, and answers only from them. It runs on Cloudflare Workers with a speech-to-text model, a language model and a text-to-speech model. The board shows which passages each answer came from. The code is public in her portfolio repository.`]
 ];
-export const NOTES = N.map(([id, l, g, u, x]) => ({ id, l, g, u: u.startsWith('http') ? u : P + u, x }));
+/* Other ways people ask for a passage. Used by the search only: the answering model never sees these, so they cannot become facts. */
+const ASK = {
+  road: 'work history, previous companies, past jobs, employers, employment, experience, CV, background, career path',
+  this: 'Are you real, a person, a human, a bot, a robot, an AI? Who are you? Who made you? What are you built with? How do you work? Tech stack of this site.',
+  inbox: 'The WhatsApp bot, the Instagram bot, the text chatbot, messaging agent',
+  aws: 'How the WhatsApp bot and chatbot work, technical architecture of the inbox',
+  stack: 'How o9 widgets are built, made, coded, developed, technical design of the widgets',
+  rules: 'human in the loop, human approval, oversight, agent safety, when a person should step in',
+  blinknum: 'paying customers, paid users, how many users the startup had',
+  media: 'the $800K deal, deal unblocked by a widget'
+};
+export const NOTES = N.map(([id, l, g, u, x]) => ({ id, l, g, u: u.startsWith('http') ? u : P + u, x, a: ASK[id] || '' }));

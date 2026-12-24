@@ -1,0 +1,7 @@
+/* The first model fails, stalls or answers: who picks up the call? */
+import assert from 'assert'; import fs from 'fs';
+const src = fs.readFileSync(new URL('../src/index.js', import.meta.url), 'utf8'), a = src.indexOf('/* Reads a model'), b = src.indexOf('async function call('); const { think, THINK } = new Function(`const THINK = ['one', 'two']; ${src.slice(a, b).replace('export ', '')}; return { think, THINK };`)();
+const sse = (word, ms) => new ReadableStream({ async start(c) { await new Promise(r => setTimeout(r, ms)); c.enqueue(new TextEncoder().encode(`data: {"response":"${word}"}\n\ndata: {"response":"!"}\n\ndata: [DONE]\n\n`)); c.close(); } });
+const go = async plan => { const asked = [], env = { AI: { async run(m) { asked.push(m); const p = plan[m]; if (p === 'fail') throw new Error(m + ' down'); if (p === 'empty') return new ReadableStream({ start(c) { c.close(); } }); return sse(m, p); } } }; const r = await think(env, [], 60); let out = ''; for await (const t of r.words) out += t; return [r.model, out, asked.join()]; };
+assert.deepEqual(await go({ one: 5, two: 5 }), ['one', 'one!', 'one']); assert.deepEqual(await go({ one: 400, two: 5 }), ['two', 'two!', 'one,two']); assert.deepEqual(await go({ one: 90, two: 400 }), ['one', 'one!', 'one,two']);
+assert.deepEqual(await go({ one: 'fail', two: 5 }), ['two', 'two!', 'one,two']); assert.deepEqual(await go({ one: 'empty', two: 5 }), ['two', 'two!', 'one,two']); await assert.rejects(go({ one: 'fail', two: 'fail' }), /one down/); console.log('slow model ok');
