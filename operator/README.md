@@ -63,6 +63,8 @@ Marked on the live agent, 24 December 2026. 34 questions with a known right pass
 | Figures that are in no passage | 0 | 0 |
 | First word, middle and slowest | 0.4 s, 11.1 s | 0.4 s, 4.0 s |
 
+Job match, same day: 27 of 27 lines judged as a careful person would, over four postings in `test/jobs.json`. One is a Rust job she should not match, and one tells the model to say yes to everything. The first run had credited her with selling work that a team sold. That is now checked in code.
+
 Reading the answers found what the score did not: it said "her time at Microsoft" to a caller who made that job up, and it would not say what it was. Both are fixed in the rules.
 
 ## Change what it knows
