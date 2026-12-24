@@ -36,6 +36,8 @@ console.log('home reading ok');
   e = says('मैंने लिख लिया है।\nUSED: none', null, null); r = await M.answer(e, D, 'cook', 'hi', [], 'गैस खत्म'); assert.equal(r.notes[0].t, 'Said: गैस खत्म');
   e = says("I've written it down.\nUSED: none\nNOTE: shopping | The atta is finished."); r = await M.answer(e, D, 'cook', 'en', [], 'atta over'); assert.equal(e.n(), 1); assert.equal(r.notes[0].kind, 'shopping');
   const once = M.keep(D, 'cook', r.notes), again = M.keep({ ...D, notes: once.notes }, 'cook', r.notes); assert.equal(once.notes.length, 1); assert.equal(again.notes.length, 0);
+  const t = M.keep(D, 'you', [{ kind: 'told', to: 'cook', name: 'Sunita', t: 'make khichdi' }]); assert.equal(t.notes[0].id, t.facts[0].id); assert(M.tidy({ ...D, facts: t.facts, notes: t.notes }).notes[0].id === t.facts[0].id);
+  assert.equal(M.keep(D, 'cook', [{ kind: 'message', t: 'Asha says to make khichdi instead.' }]).notes.length, 0); assert.equal(M.keep(D, 'cook', [{ kind: 'message', t: 'Asha should call the gas man.' }]).notes.length, 1);
   console.log('home promises ok');
 }
 const B = process.env.BASE || 'http://127.0.0.1:8787'; if (!(await fetch(B + '/api/home').catch(() => null))?.ok) { console.log('dev server is off, live part skipped'); process.exit(0); }

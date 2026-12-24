@@ -36,7 +36,7 @@ const id = () => Math.random().toString(36).slice(2, 9), digits = p => String(p 
 export function tidy(h = {}) {
   const people = (Array.isArray(h.people) ? h.people : []).slice(0, 20).map(p => ({ id: /^[\w-]{1,16}$/.test(p?.id) && !['any', 'you', 'stranger'].includes(p.id) ? p.id : id(), name: one(p?.name, 40), role: one(p?.role, 40), lang: LANGS[p?.lang] ? p.lang : 'en', phone: digits(p?.phone) })).filter(p => p.name), ok = new Set(['any', ...people.map(p => p.id)]);
   const facts = (Array.isArray(h.facts) ? h.facts : []).slice(0, 150).map(f => ({ id: /^[\w-]{1,16}$/.test(f?.id) ? f.id : id(), room: ROOMS[f?.room] ? f.room : 'cupboard', t: one(f?.t, 300), who: [...new Set((Array.isArray(f?.who) ? f.who : []).filter(x => ok.has(x)))], ...(f?.till > 0 ? { till: +f.till } : {}) })).filter(f => f.t);
-  const notes = (Array.isArray(h.notes) ? h.notes : []).slice(0, 60).map(n => ({ id: /^[\w-]{1,16}$/.test(n?.id) ? n.id : id(), at: +n?.at || 0, from: one(n?.from, 60), kind: KINDS.includes(n?.kind) ? n.kind : 'message', t: one(n?.t, 240), done: !!n?.done })).filter(n => n.t);
+  const notes = (Array.isArray(h.notes) ? h.notes : []).slice(0, 60).map(n => ({ id: /^[\w-]{1,16}$/.test(n?.id) ? n.id : id(), at: +n?.at || 0, from: one(n?.from, 60), kind: KINDS.includes(n?.kind) ? n.kind : 'message', t: one(n?.t, 240), done: !!n?.done, heard: +n?.heard || 0 })).filter(n => n.t);
   return { name: one(h.name, 60) || 'My home', you: one(h.you, 40) || 'the owner', word: one(h.word, 30).toLowerCase(), phone: digits(h.phone), people, facts, notes };
 }
 export const KINDS = ['shopping', 'message', 'urgent', 'told'];
@@ -50,7 +50,7 @@ THE CALLER: ${who === 'you' ? `${h.you}, who lives here. You work for them.` : w
 
 WHAT YOU MAY TELL THIS CALLER
 ${facts.map((f, i) => `${i + 1} | ${f.t}`).join('\n') || 'Nothing yet.'}
-${who === 'you' ? `\nWHAT CALLERS LEFT FOR ${h.you.toUpperCase()}\n${notes.map(n => `- ${new Intl.DateTimeFormat('en-IN', { weekday: 'short', hour: 'numeric', minute: '2-digit', timeZone: 'Asia/Kolkata' }).format(n.at)}, ${n.from}, ${n.kind}: ${n.t}`).join('\n') || 'Nothing.'}\nPEOPLE YOU KNOW: ${h.people.map(x => `${x.name} (${x.role})`).join(', ') || 'none yet'}` : ''}
+${who === 'you' ? `\nWHAT CALLERS LEFT FOR ${h.you.toUpperCase()}\n${notes.map(n => `- ${new Intl.DateTimeFormat('en-IN', { weekday: 'short', hour: 'numeric', minute: '2-digit', timeZone: 'Asia/Kolkata' }).format(n.at)}, ${n.from}, ${n.kind}: ${n.t}${n.heard ? ' (they have heard it)' : ''}`).join('\n') || 'Nothing.'}\nPEOPLE YOU KNOW: ${h.people.map(x => `${x.name} (${x.role})`).join(', ') || 'none yet'}` : ''}
 
 RULES
 - Answer only from the numbered lines${who === 'you' ? ' and from what callers left. If they ask what happened, or for messages, tell them what callers left, newest first, up to 45 words' : ''}. If it is not there, say you cannot help with that and offer to take a message. Never guess and never invent a detail.
@@ -105,13 +105,13 @@ export async function answer(env, h, who, lang, turns, q, onText, now = Date.now
   const facts = hears(h, who, now).slice(0, 80), R = reader(h, who, lang, facts, onText), m = await think(env, [{ role: 'system', content: RULES(h, who, lang, facts, now) }, ...turns.map(x => ({ role: x.w === 'me' ? 'user' : 'assistant', content: x.t })), { role: 'user', content: q }], { max: lang === 'en' ? 190 : 380, warmth: 0.45 }); for await (const t of m.words) R.push(t); const r = R.done(); spoken?.(); if (!r.notes.length && promised(r.line)) r.notes = await second(env, h, who, q, r.line); return r;
 }
 /* What was said becomes something the home remembers */
-export function keep(h, who, notes, now = Date.now()) { const p = personOf(h, who), made = [], facts = []; for (const n of notes) { if (h.notes.some(x => !x.done && now - x.at < 36e5 && x.t.toLowerCase() === (n.kind === 'told' ? `For ${n.name}: ${n.t}` : n.t).toLowerCase())) continue; if (n.kind === 'told') { facts.push({ id: id(), room: 'gate', t: `${h.you} says: ${n.t.replace(/^(to|that) /i, '')}`.slice(0, 300), who: [n.to], till: now + 48 * 36e5 }); made.push({ id: id(), at: now, from: h.you, kind: 'told', t: `For ${n.name}: ${n.t.replace(/^(to|that) /i, '')}`.slice(0, 240), done: false }); } else made.push({ id: id(), at: now, from: p.name || 'Someone who rang', kind: n.kind, t: n.t, done: false }); } return { notes: made, facts }; }
+export function keep(h, who, notes, now = Date.now()) { const p = personOf(h, who), made = [], facts = []; for (const n of notes) { if (h.notes.some(x => !x.done && now - x.at < 36e5 && x.t.toLowerCase() === (n.kind === 'told' ? `For ${n.name}: ${n.t}` : n.t).toLowerCase())) continue; if (n.kind === 'told') { const both = id(); facts.push({ id: both, room: 'gate', t: `${h.you} says: ${n.t.replace(/^(to|that) /i, '')}`.slice(0, 300), who: [n.to], till: now + 48 * 36e5 }); made.push({ id: both, at: now, from: h.you, kind: 'told', t: `For ${n.name}: ${n.t.replace(/^(to|that) /i, '')}`.slice(0, 240), done: false }); } else if (!new RegExp(`^${h.you.replace(/[^\p{L}\p{N} ]/gu, '')} (says|said|wants|has said|asked)\\b`, 'iu').test(n.t)) made.push({ id: id(), at: now, from: p.name || 'Someone who rang', kind: n.kind, t: n.t, done: false }); } return { notes: made, facts }; }
 
 /* A private home */
 export class Home extends DurableObject {
   async get() { const h = await this.ctx.storage.get('h'); if (h) await this.ctx.storage.setAlarm(Date.now() + 120 * 864e5); return h || null; }
   async put(h) { await this.ctx.storage.put('h', h); await this.ctx.storage.setAlarm(Date.now() + 120 * 864e5); return h; }
-  async add({ notes, facts }) { const h = await this.get(); if (!h) return; h.notes = [...notes, ...h.notes].slice(0, 60); h.facts = [...h.facts.filter(f => !f.till || f.till > Date.now()), ...facts].slice(0, 150); return this.put(h); }
+  async add({ notes, facts, used = [] }) { const h = await this.get(); if (!h) return; h.notes = [...notes, ...h.notes.map(n => n.kind === 'told' && !n.heard && used.includes(n.id) ? { ...n, heard: Date.now() } : n)].slice(0, 60); h.facts = [...h.facts.filter(f => !f.till || f.till > Date.now()), ...facts].slice(0, 150); return this.put(h); }
   async wipe() { await this.ctx.storage.deleteAll(); }
   async alarm() { await this.ctx.storage.deleteAll(); } /* nobody has used it for four months */
 }
@@ -144,7 +144,7 @@ export async function web(env, req, send) {
   if (f.get('hello')) { const t = HELLO(h, who, lang); send('word', { t }); v.push(t); v.end(); send('line', { line: t, used: [], notes: [], open: hears(h, who).length, all: h.facts.length }); await v.wait(); return send('done', { tier: v.tier() }); }
   if (!(await desk(env).spend(1, 0, 'take')).ok) return send('error', { kind: 'day', text: FULL_DAY() }); let q = one(f.get('q'), 420); const audio = f.get('audio');
   if (audio && typeof audio !== 'string') { if (audio.size > 1000000) return send('error', { text: 'That was a long one. Keep it under 25 seconds.' }); q = one(await hear(env, VOICE, audio, T, lang), 420); T.hear = at(); } if (!/[\p{L}\d]/u.test(q)) return send('error', { kind: 'quiet', text: 'I could not make that out. Say it again?' }); send('heard', { text: q, ms: T.hear });
-  const r = await answer(env, h, who, lang, turns, q, t => { T.word ??= at(); send('word', { t }); v.push(t); }, Date.now(), () => v.end()); if (!r.line) return send('error', { text: 'The line went quiet. Say that again?' }); const made = keep(h, who, r.notes); if (s && (made.notes.length || made.facts.length)) await s.add(made); T.line = at(); send('line', { ...r, notes: made.notes, facts: made.facts, t: T }); await v.wait(); send('done', { t: { ...T, all: at() }, tier: v.tier() });
+  const r = await answer(env, h, who, lang, turns, q, t => { T.word ??= at(); send('word', { t }); v.push(t); }, Date.now(), () => v.end()); if (!r.line) return send('error', { text: 'The line went quiet. Say that again?' }); const made = keep(h, who, r.notes); if (s && (made.notes.length || made.facts.length || (who !== 'you' && r.used.length))) await s.add({ ...made, used: who === 'you' ? [] : r.used }); T.line = at(); send('line', { ...r, notes: made.notes, facts: made.facts, t: T }); await v.wait(); send('done', { t: { ...T, all: at() }, tier: v.tier() });
 }
 
 /* ---------- The phone ----------
@@ -158,7 +158,7 @@ export async function phone(env, S, m, out, { alive = () => true, spend = async 
   /* the owner is their own number and the house word together. Three wrong guesses and it stops listening for it */
   if (!h.demo && S.who !== 'you' && h.phone && S.from === h.phone && h.word.length > 3) { const said = q.toLowerCase().replace(/[^\p{L}\p{N} ]/gu, ''); if (new RegExp(`(^| )${h.word.replace(/[^\p{L}\p{N} ]/gu, '')}( |$)`, 'u').test(said) && (S.tries || 0) < 3) return start('you'); if (/\b(house word|password|code word)\b/.test(said)) S.tries = (S.tries || 0) + 1; }
   if (!(await spend(1))) return say(FULL_DAY()); let buf = ''; const r = await answer(env, h, S.who, S.lang, S.turns, q, t => { if (alive()) { buf += t; say(t.trim(), false); } }); if (alive()) out({ type: 'text', token: r.line ? ' ' : 'Sorry, say that again? ', last: true });
-  S.turns = [...S.turns, { w: 'me', t: q }, { w: 'home', t: r.line || '...' }].slice(-14); const made = keep(h, S.who, r.notes); if (made.notes.length || made.facts.length) { if (s) await s.add(made); else { S.notes = [...made.notes, ...(S.notes || [])]; S.facts = [...(S.facts || []), ...made.facts]; } }
+  S.turns = [...S.turns, { w: 'me', t: q }, { w: 'home', t: r.line || '...' }].slice(-14); const made = keep(h, S.who, r.notes); if (made.notes.length || made.facts.length || (S.who !== 'you' && r.used.length)) { if (s) await s.add({ ...made, used: S.who === 'you' ? [] : r.used }); else { S.notes = [...made.notes, ...(S.notes || [])]; S.facts = [...(S.facts || []), ...made.facts]; } }
 }
 LINES.home = { start: () => ({ who: '', lang: 'en', turns: [] }), phone };
 export async function ring(req, env, url) {
