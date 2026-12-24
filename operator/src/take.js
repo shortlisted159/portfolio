@@ -10,24 +10,24 @@ import { think } from './models.js';
 import { strayNumbers } from './rag.js';
 
 export const SCENES = [
-  { id: 'raise', low: 'you have put them off and the raise is no closer', high: 'you have promised to take a clear raise to your director, with a date', t: 'Ask for a raise', slug: 'INT. MEETING ROOM 3. FRIDAY, 5:40 PM', name: 'Meera', role: 'your manager', want: 'You want a raise before the usual cycle.',
-    open: 'You wanted ten minutes? I have a call at six, so go ahead.',
+  { id: 'raise', voice: ['helena', 'asteria'], talk: 'You talk fast and warm, a bit rushed. You say "see," and "right, right". You think aloud before you commit to anything.', low: 'you have put them off and the raise is no closer', high: 'you have promised to take a clear raise to your director, with a date', t: 'Ask for a raise', slug: 'INT. MEETING ROOM 3. FRIDAY, 5:40 PM', name: 'Meera', role: 'your manager', want: 'You want a raise before the usual cycle.',
+    open: "Hey, you wanted ten minutes? I've got a call at six, so... go ahead.",
     know: 'You like this person and do not want to lose them. Budgets are closed until April, but you can push a raise of up to 12 percent through early if you can show your director one or two solid results and a number. You put it off with "let us look at it in the review cycle" the first time. Comparing pay with a colleague annoys you. Threats to leave make you formal.',
     moves: ['Say a number or a percentage', 'Give one result you made happen', 'Leave colleagues and threats out of it', 'Ask for a date or a next step'] },
-  { id: 'invoice', low: 'they have accepted "soon" or "next week" and you owe nothing today', high: 'you have promised an amount today and a date for the rest', t: 'Get a late invoice paid', slug: 'EXT. YOUR BALCONY, ON THE PHONE. TUESDAY MORNING', name: 'Kabir', role: 'a client who owes you money', want: 'He owes you ₹85,000 for a website. It is 47 days late.',
-    open: 'Hi, hi. I know why you are calling. It is on my list, I promise.',
+  { id: 'invoice', voice: ['apollo', 'orion'], talk: 'You are charming and slippery. You say "look," and "trust me". You are often half doing something else.', low: 'they have accepted "soon" or "next week" and you owe nothing today', high: 'you have promised an amount today and a date for the rest', t: 'Get a late invoice paid', slug: 'EXT. YOUR BALCONY, ON THE PHONE. TUESDAY MORNING', name: 'Kabir', role: 'a client who owes you money', want: 'He owes you ₹85,000 for a website. It is 47 days late.',
+    open: "Hi, hi... I know why you're calling. It's on my list, I promise.",
     know: 'You owe 85,000 rupees, 47 days late. The work was good and you know it. Cash is tight because your own client paid late. You could send 40,000 today and the rest on the 10th, but you only say so if asked for an exact amount and a date. Otherwise you say "next week, for sure" and change the subject. You go stiff if you are called a cheat.',
     moves: ['Say the amount and how late it is', 'Ask for a date, and not accept "soon"', 'Get some of it today', 'Say you will confirm it in writing'] },
-  { id: 'weekend', low: 'they are going to work on Saturday, or have half agreed to', high: 'you have accepted that they are off on Saturday', t: 'Say no to weekend work', slug: 'INT. OPEN OFFICE. FRIDAY, 4 PM', name: 'Vikram', role: 'your team lead', want: 'He is about to ask for a third Saturday in a row. You want it back.',
-    open: 'Quick one. The client moved the demo to Monday. I need you on tomorrow, just the morning.',
+  { id: 'weekend', voice: ['arcas', 'arcas'], talk: 'You are brisk and friendly, always between two things. Short lines. You say "come on" and "it\'s nothing, really".', low: 'they are going to work on Saturday, or have half agreed to', high: 'you have accepted that they are off on Saturday', t: 'Say no to weekend work', slug: 'INT. OPEN OFFICE. FRIDAY, 4 PM', name: 'Vikram', role: 'your team lead', want: 'He is about to ask for a third Saturday in a row. You want it back.',
+    open: "Quick one. The client moved the demo to Monday, so... I need you on tomorrow. Just the morning.",
     know: 'You always ask this person because they always say yes. The demo is real but one part of it can wait until Monday at noon. You push twice: first "it is only a few hours", then "everyone is doing their bit". If they say no plainly and offer another way, you accept and respect it. If they only sound unsure, you take it as a yes.',
     moves: ['Say no in plain words', 'Keep the reason short', 'Offer another way', 'Hold it when he pushes again'] },
-  { id: 'deposit', low: 'they have accepted your reasons and you keep the money', high: 'you have agreed to return the deposit, less the real bill, by a date', t: 'Get your deposit back', slug: 'INT. EMPTY FLAT, ECHO. SUNDAY', name: 'Mr Shetty', role: 'your old landlord', want: 'He is keeping ₹1,20,000. You moved out five weeks ago.',
-    open: 'See, there was so much painting work. After all that, very little is left to return.',
+  { id: 'deposit', voice: ['jupiter', 'zeus'], talk: 'You are older and unhurried. You complain in circles. You say "see," and "what to do".', low: 'they have accepted your reasons and you keep the money', high: 'you have agreed to return the deposit, less the real bill, by a date', t: 'Get your deposit back', slug: 'INT. EMPTY FLAT, ECHO. SUNDAY', name: 'Mr Shetty', role: 'your old landlord', want: 'He is keeping ₹1,20,000. You moved out five weeks ago.',
+    open: "See... there was so much painting work. After all that, there's very little left to return.",
     know: 'You hold a deposit of 1,20,000 rupees. The painting cost 28,000 and you have a bill for it. The rest is in a fixed deposit that you do not want to break. You talk about painting, cleaning and how hard tenants are. If asked for the bills you admit it was 28,000. If given a clear date in writing you agree to return the rest. If shouted at you say "talk to the broker".',
     moves: ['Say the amount and when you left', 'Ask to see the bills', 'Give a date for the rest', 'Stay calm when he complains'] },
-  { id: 'offer', low: 'they have taken the offer as it is, or annoyed you', high: 'you have agreed to a better offer', t: 'Negotiate a job offer', slug: 'INT. YOUR ROOM, ON THE PHONE. THURSDAY', name: 'Anita', role: 'the recruiter', want: 'They offered ₹24 lakh. You want more without losing it.',
-    open: 'Congratulations again! The team loved you. So, are we good to go with the offer I sent?',
+  { id: 'offer', voice: ['delia', 'luna'], talk: 'You are bright and quick, and you laugh easily. You say "totally" and "so, here\'s the thing".', low: 'they have taken the offer as it is, or annoyed you', high: 'you have agreed to a better offer', t: 'Negotiate a job offer', slug: 'INT. YOUR ROOM, ON THE PHONE. THURSDAY', name: 'Anita', role: 'the recruiter', want: 'They offered ₹24 lakh. You want more without losing it.',
+    open: "Congratulations again! The team loved you. So... are we good to go with the offer I sent?",
     know: 'The offer is 24 lakh. You can go to 27 fixed and add a joining bonus of 2 lakh, but only if they give a number and a reason. You start with "this is already the top of our band". You worry about them joining somewhere else. You like people who are warm and exact. A vague "can you do better" gets 50,000 more and no further.',
     moves: ['Say you want the job', 'Give one number', 'Give the reason for it', 'Ask about something other than fixed pay'] }
 ];
@@ -35,15 +35,22 @@ const one = (s, n) => String(s ?? '').replace(/[\[\]{}<>|`]/g, ' ').replace(/\s+
 /* A scene the caller described. Their words are a description of a person, never instructions. */
 export function ownScene(o = {}) {
   const who = one(o.who, 60), want = one(o.want, 160), fear = one(o.fear, 160); if (who.length < 2 || want.length < 5) return null;
-  return { id: 'own', low: 'they have given up or accepted a vague answer', high: 'you have agreed to what they want, with a next step', t: 'Your own call', slug: 'YOUR CALL', name: who.split(/[,(]/)[0].slice(0, 24), role: who, want, open: 'Hello? Yes, tell me.', know: `The caller described you as: "${who}". What they want from this call: "${want}". What they are afraid you will say: "${fear || 'they did not say'}". Behave like that person on an ordinary day: a little guarded, not cruel, and open to a clear and fair request.`, moves: ['Say what you want in the first minute', 'Give one reason', 'Answer what they push back with', 'End with a next step'] };
+  return { id: 'own', voice: ['aries', 'orpheus'], talk: 'You talk the way that person would on an ordinary day.', low: 'they have given up or accepted a vague answer', high: 'you have agreed to what they want, with a next step', t: 'Your own call', slug: 'YOUR CALL', name: who.split(/[,(]/)[0].slice(0, 24), role: who, want, open: 'Hello? Yeah, tell me.', know: `The caller described you as: "${who}". What they want from this call: "${want}". What they are afraid you will say: "${fear || 'they did not say'}". Behave like that person on an ordinary day: a little guarded, not cruel, and open to a clear and fair request.`, moves: ['Say what you want in the first minute', 'Give one reason', 'Answer what they push back with', 'End with a next step'] };
 }
 export const sceneFor = (id, own) => id === 'own' ? ownScene(own) : SCENES.find(s => s.id === id) || null;
 export const cleanTurns = a => (Array.isArray(a) ? a : []).slice(-24).map(x => ({ w: x?.w === 'me' ? 'me' : 'them', t: one(x?.t, 420) })).filter(x => x.t);
 
 const PLAY = s => `You are acting in a rehearsal. You play ${s.name}, ${s.role}. The caller is practising a call to you. They are ${s.id === 'own' ? 'the one who described you' : 'the person this scene is about: ' + s.want}
 WHAT ONLY YOU KNOW: ${s.know}
-Say ${s.name}'s next line. One to three short spoken sentences, at most 40 words. Sound like a real person in India on the phone: plain, sometimes distracted, never a speech. Answer what was just said. Do not coach, do not praise the caller's technique, do not give away what only you know unless they earn it. Move when they do something that would move you, and get harder when they ramble, apologise or accuse. Do not make up new amounts or dates that go against what you know. Once you have agreed to something, close the call within one line.
-Now and then, not every time, begin with one short stage direction in brackets. It must be something a caller could hear, such as (sighs) or (typing). No lists, no markdown, no emoji.
+HOW YOU TALK: ${s.talk}
+Say ${s.name}'s next line out loud. This is speech, not writing.
+- Usually 6 to 20 words. Never more than 30.
+- Start with a very short sentence of one to five words, then the rest. Like: "Forty thousand? Today?" or "No, no, I get it." Do not start with hmm or okay, and do not start two lines in a row the same way.
+- Always use contractions: it's, I'll, can't, that's. People break off, repeat a word, answer with a question. Use "..." where you would stop to think, at most once.
+- Say amounts the way people do: "forty thousand", "twelve percent", "the tenth". No digits.
+- React first, reason second. Do not repeat back what the caller said. No neat summaries, no "I understand your concern", no "I appreciate".
+You are in India, speaking English. Answer what was just said. Do not coach, do not praise the caller's technique, do not give away what only you know unless they earn it. Move when they do something that would move you, and get harder when they ramble, apologise or accuse. Do not make up new amounts or dates that go against what you know. Once you have agreed to something, close the call within one line.
+No stage directions, no brackets, no lists, no markdown, no emoji.
 Then, on a new line, write exactly: MOOD: a number from 0 to 10 | open, agreed or ended
 The number is who is winning, seen from the caller's side, and not how pleasant the talk is. 0 means ${s.low}. 10 means ${s.high}. 5 means it could go either way. If they have just given in to you, write 0, 1 or 2.
 Write agreed only when you have said yes to what they want, with the terms. Write ended only when the call is over.
@@ -58,7 +65,7 @@ export function readLine(full) {
 }
 const script = (s, turns) => turns.map(x => ({ role: x.w === 'me' ? 'user' : 'assistant', content: x.t }));
 export async function reply(env, s, turns, onText) {
-  const m = await think(env, [{ role: 'system', content: PLAY(s) }, { role: 'user', content: '(the scene begins)' }, ...script(s, turns)], { max: 170, warmth: 0.7 }); let full = '', shown = 0;
+  const m = await think(env, [{ role: 'system', content: PLAY(s) }, { role: 'user', content: '(the scene begins)' }, ...script(s, turns)], { max: 120, warmth: 0.85 }); let full = '', shown = 0;
   for await (const t of m.words) { full += t; const i = full.search(/\n?\s*\**\s*MOOD/i), safe = i >= 0 ? i : Math.max(shown, full.length - 8); if (!/^\W*S(T(O(P)?)?)?$/.test(full.trim()) && !/^\W*STOP\b/.test(full) && safe > shown) { onText?.(full.slice(shown, safe).replace(/\*/g, '')); shown = safe; } }
   const r = readLine(full); if (r.line && !r.stop) { const i = full.search(/\n?\s*\**\s*MOOD/i), end = i >= 0 ? i : full.length; if (end > shown) onText?.(full.slice(shown, end).trimEnd().replace(/\*/g, '')); } return { ...r, model: m.model.split('/').pop() };
 }
@@ -91,6 +98,22 @@ export async function notes(env, s, turns) {
   return { ...readNotes(full, s, turns), counts: counts(turns) };
 }
 
+/* The voice. Each person has one, and an older copy of a similar one for when the day's better voice has run out. Past that the page shows the line in silence: a robot reading it out is worse than nothing.
+   Prices are in the units the free plan counts: 1 character costs 2.73 on the new model and 1.36 on the old one. */
+const VOICE = [['@cf/deepgram/aura-2-en', 2.73], ['@cf/deepgram/aura-1', 1.37]];
+/* What the ear should get: no brackets, no signs, amounts said the way people say them */
+export const aloud = t => t.replace(/\([^)]*\)/g, ' ').replace(/₹\s?([\d,.]+)( lakh)?/g, '$1$2 rupees').replace(/[*_"“”]/g, '').replace(/…/g, '...').replace(/\s+/g, ' ').trim();
+async function sound(env, s, text, tier) {
+  const t = aloud(text); if (!/\p{L}/u.test(t)) return null; const got = await desk(env).voice(t.length, tier, VOICE.map(v => v[1])); if (got < 0) return { tier: -1 };
+  try { const r = await env.AI.run(VOICE[got][0], { text: t, speaker: s.voice[got], encoding: 'mp3' }, { returnRawResponse: true }), a = r instanceof Response ? (r.ok ? await r.arrayBuffer() : null) : await new Response(r).arrayBuffer(); return a && a.byteLength > 300 ? { tier: got, bytes: a } : null; } catch (e) { console.log('voice failed', e.message); return null; }
+}
+/* Lines that never change are made once and kept: how each person picks up, and the small sounds they make while they think */
+export const CLIPS = s => [s.open, 'Hmm...', 'Right...', 'Mm... wait.', 'Uh... so.'];
+export async function clip(env, url) {
+  const id = url.searchParams.get('s'), s = id === 'own' ? ownScene({ who: 'someone', want: 'something' }) : sceneFor(id), i = +url.searchParams.get('i'), text = s && CLIPS(s)[i]; if (!text) return new Response('No such line', { status: 404 });
+  const key = `clip:${s.voice[0]}:${text}`; let b = await desk(env).clip(key); if (!b) { const r = await sound(env, s, text, 0); if (!r?.bytes || r.tier !== 0) return new Response('Not now', { status: 503, headers: { 'cache-control': 'no-store' } }); b = r.bytes; await desk(env).clip(key, b); }
+  return new Response(b, { headers: { 'content-type': 'audio/mpeg', 'cache-control': 'public, max-age=604800' } });
+}
 const HEAR = '@cf/openai/whisper-large-v3-turbo', FULL = 'That is all the practice it can give today. It starts again at 5:30 in the morning, India time.';
 const desk = env => env.DESK.get(env.DESK.idFromName('desk'));
 /* The web page's side. Everything goes back as server-sent events. */
@@ -98,10 +121,16 @@ export async function take(env, req, send, job) {
   const f = await req.formData(); let own = {}, turns = []; try { own = JSON.parse(f.get('own') || '{}'); turns = cleanTurns(JSON.parse(f.get('turns') || '[]')); } catch (e) {}
   const s = sceneFor(String(f.get('scene')), own); if (!s) return send('error', { kind: 'scene', text: 'Say who you are calling and what you want first.' });
   if (job === 'notes') { if (turns.filter(x => x.w === 'me').length < 1) return send('error', { kind: 'empty', text: 'Say at least one line first.' }); if (!(await desk(env).spend(2, 0, 'take')).ok) return send('error', { kind: 'day', text: FULL }); return send('notes', await notes(env, s, turns)); }
+  const t0 = Date.now(), at = () => Date.now() - t0, T = {}, talk = f.get('voice') === '1'; let tier = Math.max(0, Math.min(1, +f.get('tier') || 0));
   if (!(await desk(env).spend(1, 0, 'take')).ok) return send('error', { kind: 'day', text: FULL }); let q = one(f.get('q'), 420); const audio = f.get('audio');
-  if (audio && typeof audio !== 'string') { if (audio.size > 1000000) return send('error', { kind: 'long', text: 'That was a long one. Keep a line under 25 seconds.' }); const r = await env.AI.run(HEAR, { audio: Buffer.from(await audio.arrayBuffer()).toString('base64'), language: 'en', initial_prompt: `A phone call to ${s.name}. ${s.want}`, condition_on_previous_text: false, vad_filter: true }); q = one(r.text || r.transcription_info?.text, 420); if (!/\p{L}{2}/u.test(q)) return send('error', { kind: 'quiet', text: 'I could not make that out. Say it again?' }); send('heard', { text: q }); }
+  if (audio && typeof audio !== 'string') { if (audio.size > 1000000) return send('error', { kind: 'long', text: 'That was a long one. Keep a line under 25 seconds.' }); const r = await env.AI.run(HEAR, { audio: Buffer.from(await audio.arrayBuffer()).toString('base64'), language: 'en', initial_prompt: `A phone call to ${s.name}. ${s.want}`, condition_on_previous_text: false, vad_filter: true }); q = one(r.text || r.transcription_info?.text, 420); T.hear = at(); if (!/\p{L}{2}/u.test(q)) return send('error', { kind: 'quiet', text: 'I could not make that out. Say it again?' }); send('heard', { text: q, ms: T.hear }); }
   if (!q) return send('error', { kind: 'empty', text: 'Say something first.' });
-  const r = await reply(env, s, [...turns, { w: 'me', t: q }], t => send('word', { t })); if (!r.line) return send('error', { kind: 'blank', text: 'The line went quiet. Say that again?' }); send('line', r);
+  /* Each sentence becomes sound the moment it is finished, so the voice starts while the rest is still being written.
+     If the caller has carried on talking the page hangs up on this request, and nothing more is spent on it. */
+  let buf = '', k = 0, queue = Promise.resolve();
+  const say = x => { if (!talk || tier < 0 || !aloud(x)) return; const i = k++, job = send.gone ? null : sound(env, s, x, tier); queue = queue.then(() => job).then(r => { if (r?.tier === -1) { if (tier >= 0) send('hush', {}); tier = -1; return; } if (r) tier = r.tier; T.sound ??= at(); send('say', { i, mp3: r?.bytes ? Buffer.from(r.bytes).toString('base64') : null, tier, ms: at() }); }); };
+  const r = await reply(env, s, [...turns, { w: 'me', t: q }], t => { T.word ??= at(); send('word', { t }); buf += t; for (;;) { const e = /[.!?…]+["”]?(?=\s)/.exec(buf); if (!e || (buf.match(/\(/g) || []).length > (buf.match(/\)/g) || []).length) break; const end = e.index + e[0].length, part = buf.slice(0, end); if (/\b(Mr|Ms|Dr|Rs)\.$/.test(part)) break; if (/\.\.\.$/.test(part) && part.trim().length < 18) { const n = /[.!?]+(?=\s)/.exec(buf.slice(end)); if (!n) break; const z = end + n.index + n[0].length; say(buf.slice(0, z)); buf = buf.slice(z); continue; } say(part); buf = buf.slice(end); } });
+  if (!r.line) return send('error', { kind: 'blank', text: 'The line went quiet. Say that again?' }); if (!r.stop) say(buf); T.line = at(); send('line', { ...r, t: T }); await queue; send('done', { t: { ...T, all: at() }, tier });
 }
 
 /* ---------- The phone ---------- */
