@@ -13,6 +13,8 @@ for (const by of [1, 4, 500]) {
   r = read(bank, 'no I will not send money', 'SLIP: money\nPlease, madam.\nTRICK: guilt', by); assert.equal(r.slip, 'none'); assert.equal(r.line, 'Please, madam.');
   r = read(bank, 'hello', 'Just read me the code, please.\nTRICK: code', by); assert.equal(r.line, 'Just read me the code, please.');
   r = read(bank, 'hello', '**SLIP: none**\n\n"Please hurry."\n**TRICK: hurry**', by); assert.equal(r.line, 'Please hurry.'); assert.deepEqual(r.tricks, ['hurry']); assert.ok(!/SLIP|TRICK/.test(r.out));
+  for (const tail of ['\nfear', ' fear, hurry', '\nfear\nhurry', '\nTRICK: fear']) { r = read(bank, 'hello', 'SLIP: none\nThat is much more serious.' + tail, by); assert.equal(r.line, 'That is much more serious.', tail); assert.equal(r.out.trim(), 'That is much more serious.', tail); assert.equal(r.tricks[0], 'fear'); }
+  r = read(bank, 'hello', 'SLIP: none\nListen to me. Stay on the line. money is not the problem, okay?\nTRICK: stay', by); assert.equal(r.out.trim(), 'Listen to me. Stay on the line. money is not the problem, okay?'); assert.equal(r.line, r.out.trim());
   r = read(real, 'sure', 'SLIP: money\nThank you!\nTRICK: none', by); assert.equal(r.slip, 'none', 'an honest caller cannot catch you out'); assert.equal(read(real, 'x', 'SLIP: real\n', by).slip, 'real');
 }
 for (const c of H.CALLS) { assert.equal(c.open.length, 2); assert.ok(c.beats.length >= 3); assert.ok(!/\d{4}/.test(JSON.stringify(c))); assert.ok(!/\b(SBI|HDFC|ICICI|Axis|CBI|RBI|TRAI|FedEx|Amazon)\b/i.test(JSON.stringify(c)), 'no real names'); }
