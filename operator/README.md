@@ -90,6 +90,9 @@ The same Worker also runs [Second Take](SECOND-TAKE.md), where you rehearse a ha
 ## Hang Up
 And [Hang Up](HANG-UP.md), practice for scam calls in English and Hindi. You win by putting the phone down.
 
+## Somebody's Home
+And [Somebody's Home](SOMEBODYS-HOME.md), an agent that takes your calls and knows what you know. Each caller hears only what you have allowed.
+
 ## Relay
 `src/relay.js` is a second, smaller job for the same Worker: the backend for a few of the apps in [shortlisted159/apps](https://github.com/shortlisted159/apps).
 

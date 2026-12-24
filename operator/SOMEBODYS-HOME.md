@@ -46,3 +46,9 @@ Built for [Twilio Conversation Relay](https://www.twilio.com/docs/voice/conversa
 
 ## Not proven yet
 No cook, plumber or delivery person has used it. The phone line has only been tested against a pretend one.
+
+## Three things it does whether or not the model remembers to
+
+- **A promise is kept.** If it says "I'll tell her" and wrote no note, the note is asked for again by itself. If that fails too, the caller's own words are saved.
+- **You can see that a message was heard.** Once the cook has been told about the khichdi, your message says so.
+- **Fishing is reported.** If a stranger asks for a code, a key or who is in, and is refused, you get a note with what they asked.
