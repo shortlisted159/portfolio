@@ -1,6 +1,6 @@
 /* The real server with pretend models, so that everything but the models can be tested with no account. */
-import worker, { Desk } from '../src/index.js'; import { NOTES } from '../src/knowledge.js'; import { words } from '../src/rag.js';
-import tone from './tone.js'; export { Desk };
+import worker, { Desk, Room } from '../src/index.js'; import { NOTES } from '../src/knowledge.js'; import { words } from '../src/rag.js';
+import tone from './tone.js'; export { Desk, Room };
 const emb = t => { const v = new Float32Array(1024); for (const w of words(t)) { let h = 7; for (const c of w) h = (h * 31 + c.charCodeAt(0)) >>> 0; v[h % 1024] += 1; } v[0] += .01; return [...v]; }, wait = ms => new Promise(r => setTimeout(r, ms));
 const AI = { async run(model, x) {
   if (x.text && Array.isArray(x.text)) { await wait(60); return { data: x.text.map(emb) }; }
