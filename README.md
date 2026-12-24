@@ -30,6 +30,9 @@ Old links such as `/axiom` still work. `assets/moved.js` sends people on, and of
 - `assets/`: images and video, named by content hash. A changed file gets a new name, so the long browser cache never shows a stale image.
 - `vercel.json`: caching for `assets/`, short links, and redirects for the apps that moved
 
+- The home page has a box that asks the Operator and answers in place. It calls the Operator's API, so if that is down the page says so and everything else still works.
+- Look: Host Grotesk headings, Hanken Grotesk text, white or near-black pages, one orange accent, flat colour tiles. Light and dark both follow the visitor's setting.
+
 ## Making changes
 1. Edit `index.html`, or add media to `assets/` and reference it as `assets/<name>`.
 2. Never embed images as base64 `data:` URIs. They bloat the page and slow the first load.
