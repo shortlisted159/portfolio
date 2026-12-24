@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Second Take: rehearse a hard call, and redo the line that went wrong</title>
+<meta name="description" content="Practise asking for a raise, chasing an invoice or saying no. When a line goes wrong, go back to that moment and try again.">
+<meta property="og:title" content="Second Take"><meta property="og:description" content="Rehearse the call you are putting off. When a line goes wrong, go back to that moment and try again.">
+<meta name="theme-color" content="#24403f"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%2324403f'/%3E%3Cpath d='M9 6h16v20H9z' fill='%23f9ccd8'/%3E%3Cpath d='M6 8h16v20H6z' fill='%23fff'/%3E%3C/svg%3E">
+<link rel="preload" href="/fonts/courier-prime.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="take.css"></head><body>
+<header><a href="/take/" id="home">Second Take</a><button type="button" id="sound" aria-pressed="true">Voice on</button></header>
+<main id="main">
+<section id="pick">
+<div class="page" style="--p:#fff"><div class="holes" aria-hidden="true"><i></i><i></i><i></i></div>
+<h1>Rehearse the call you are putting off.</h1>
+<p class="lead">Someone picks up and pushes back like a real person. When a line goes wrong, go back to that moment and try it again. Each new try is a new page.</p>
+<div id="scenes"></div>
+<details id="own"><summary>Write your own scene</summary><form id="ownf"><label for="who">Who are you calling?</label><input id="who" maxlength="60" placeholder="My gym, to cancel" autocomplete="off"><label for="want">What do you want?</label><input id="want" maxlength="160" placeholder="Out of the contract, with two months refunded" autocomplete="off"><label for="fear">What are you afraid they will say?</label><input id="fear" maxlength="160" placeholder="That I signed for a year" autocomplete="off"><p class="note">Leave out real names and account numbers.</p><button class="go">Start the call</button></form></details></div>
+</section>
+<section id="call" hidden>
+<nav id="takes" aria-label="Your takes"></nav>
+<article class="page" id="page"><div class="holes" aria-hidden="true"><i></i><i></i><i></i></div><p class="rev" id="rev"></p><p class="slug" id="slug"></p><p class="act" id="act"></p><div id="script" aria-live="polite"></div><div id="notes"></div></article>
+</section>
+</main>
+<form id="bar" hidden><button type="button" id="mic" aria-pressed="false"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 15a4 4 0 0 0 4-4V6a4 4 0 0 0-8 0v5a4 4 0 0 0 4 4Zm-7-4a7 7 0 0 0 14 0M12 18v3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Speak</span></button><label class="vh" for="q">Your line</label><input id="q" maxlength="420" autocomplete="off" placeholder="Or type your line"><button class="go" id="send">Say it</button><button type="button" id="cut">Cut, give me notes</button></form>
+<footer>Made by <a href="https://sanjuktasingha.vercel.app/">Sanjukta Singha</a>. The people here are played by an AI and can be wrong. This is practice for work and money calls, not advice. Your words go to a language model to get a reply, and nothing is kept.</footer>
+<script src="/voice.js"></script><script src="take.js"></script></body></html>
