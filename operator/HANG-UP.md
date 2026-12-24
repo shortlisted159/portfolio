@@ -54,5 +54,8 @@ flowchart LR
 
 To put it on a number: add your Twilio auth token as a secret called `TWILIO_AUTH_TOKEN`, and set the number's voice webhook to `https://<your worker>/api/hangup/phone`, method POST.
 
+## Others doing this
+[Scamdrill on Devpost](https://devpost.com/software/scamdrill-g9ir8x) and [ScamDrill on Android](https://play.google.com/store/apps/details?id=com.scamdrillapp.android) came first with the same idea, as a typed chat and as an app. What is different here: it is a spoken call that needs no app, some of the calls are honest ones, and you go back to the moment you slipped.
+
 ## Not proven yet
 It has not been tried with older people yet, and the phone line has only been tested against a pretend one.

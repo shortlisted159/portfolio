@@ -78,8 +78,8 @@
   }
   let talked = null;
   async function listen(quiet) {
-    try { await wake(); const x = new PHONE.Ear({ end: .85, maybe: .3, level: v => $('mic').style.setProperty('--l', Math.min(1, v * 9).toFixed(2)),
-        start: () => { ear.turn.end = .85; mouth.stop(); talked?.(); }, maybe: w => { if (busy || T().over || !T().turns.length) return; guess = open({ audio: w }); }, more: () => { guess?.stop.abort(); guess = null; if (ear) ear.turn.end = .85; }, end: w => { const g = guess; guess = null; if (T().turns.length) say('', w, g); }, cough: () => { guess?.stop.abort(); guess = null; } });
+    try { await wake(); const x = new PHONE.Ear({ quiet: .85, pause: .3, level: v => $('mic').style.setProperty('--l', Math.min(1, v * 9).toFixed(2)),
+        start: () => { ear.turn.end = .85; mouth.duck(true); }, maybe: w => { mouth.stop(); mouth.duck(false); talked?.(); if (busy || T().over || !T().turns.length) return; guess = open({ audio: w }); }, more: () => { guess?.stop.abort(); guess = null; if (ear) ear.turn.end = .85; }, end: w => { mouth.stop(); mouth.duck(false); talked?.(); const g = guess; guess = null; if (T().turns.length) say('', w, g); }, cough: () => { mouth.duck(false); guess?.stop.abort(); guess = null; } });
       await x.open(ctx); ear = x; ear.guarded = mouth.busy; hand = 'talk'; store('take-hand', 'talk'); $('mic').ariaPressed = 'true'; $('mic').querySelector('span').textContent = 'Mic on'; status(); }
     catch (e) { hand = 'type'; tell(quiet ? 'No microphone, so type your lines. You can turn it on with Speak.' : 'The microphone is blocked. You can type your lines instead.'); $('q').focus({ preventScroll: true }); }
   }
