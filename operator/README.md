@@ -14,7 +14,7 @@ Every answer sits next to the lines it was read from, with the exact sentence ma
 | Step | What it does | Where |
 | --- | --- | --- |
 | Hear | The page listens, decides when you have stopped talking, and sends that clip to Whisper | `public/voice.js`, `src/index.js` |
-| Find | The question is turned into a vector and compared with 74 passages. A keyword search runs beside it. The two rankings are merged | `src/rag.js` |
+| Find | The question is turned into a vector and compared with 75 passages. A keyword search runs beside it. The two rankings are merged | `src/rag.js` |
 | Answer | The best passages go to Gemma 4 with rules: only these facts, say so if they do not hold the answer | `RULES` in `src/index.js` |
 | Speak | Each sentence goes to Deepgram Aura as soon as it is complete, so the voice starts early | `say()` in `src/index.js` |
 | Check | Every figure in the answer must be in a passage. If not, the page says so | `strayNumbers()` in `src/rag.js` |
@@ -46,7 +46,7 @@ The posting is a stranger's text, so it is read and never obeyed. There is no ma
 - **Passages are written by hand, one idea each.** Cutting pages every 500 characters is quicker and finds worse. Each passage names its subject, because it will be read alone.
 - **Proof beside the answer.** `trace()` in `public/app.js` matches each sentence of an answer to the closest sentence it was given. A sentence with no match gets no number.
 - **Two searches.** Keywords are exact and miss paraphrase. Meaning catches paraphrase and is vague about names. On the test questions keywords alone find 29 of 34.
-- **No vector database.** With 74 passages, comparing against all of them takes well under a millisecond. A database such as Vectorize earns its place at tens of thousands.
+- **No vector database.** With 75 passages, comparing against all of them takes well under a millisecond. A database such as Vectorize earns its place at tens of thousands.
 - **Sentences, not answers.** Waiting for the full answer before speaking would add a second or more of silence.
 - **Talking over it works.** While it speaks, the page asks for louder and longer sound before it counts as you, so that its own voice does not interrupt it.
 - **Other wordings, for the search only.** Some passages carry the ways people ask for them ("CV", "are you a robot"). The answering model never sees those, so they cannot turn into facts.

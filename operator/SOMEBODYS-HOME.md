@@ -33,6 +33,13 @@ flowchart LR
 - **A stranger who says they are your brother is a stranger.** To be you on the phone takes your own number and the house word. Numbers can be faked, so the number alone is not enough.
 - **Only you can leave words for others.** A caller cannot make it pass on "give him the key".
 
+## No phone number needed
+- **A link for each person.** Make one, send it on WhatsApp. They press once and talk in their own language. The link is tied to them: the cook's link cannot be used to be the owner, and it cannot read, save or wipe anything.
+- **A code for the door.** Print it. Whoever scans it is a stranger, so they hear only what is marked for anybody. The poster asks "Delivery?" and never says that nobody is in.
+- **Turn any of them off** and the old link is dead at once. Making a new one kills the last one.
+- **Limits.** The door can be rung 40 times a day and each person's link 60 times, so one caller cannot use up everybody's free time or push your real messages off the list.
+- **Your phone tells you** when somebody leaves a message. The buzz carries no words. Your phone comes back to the home for them, with a key only it has.
+
 ## Your own home
 Press Make it mine. You get a secret link, which is the only way in. The home lives in its own Durable Object, found by a hash of that key, and is wiped after four months without use. Nothing about a real home is in this repository: the one in the demo is invented.
 
