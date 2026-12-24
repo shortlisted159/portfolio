@@ -1,42 +1,33 @@
 # Sanjukta Singha, portfolio
 
-**Live:** https://portfolio-phi-khaki-ld0kixjk2l.vercel.app
+**Live:** https://sanjuktasingha.vercel.app
 
 A static site with no build step. Vercel deploys every push to `main`, usually within a minute.
 
-## What lives here
+## The apps
+Each one has its own address, and the portfolio links to it.
 
 | | What it is | Live |
 |---|---|---|
-| [Expiry Day](expiry-day/) | A trading terminal for one option week, with pretend money | [open](https://portfolio-phi-khaki-ld0kixjk2l.vercel.app/expiry-day) |
-| [Axiom](axiom/) | Mental maths games on an old calculator | [open](https://portfolio-phi-khaki-ld0kixjk2l.vercel.app/axiom) |
-| [Polymath](polymath/) | A card catalogue of ideas, and a card on anything you ask for | [open](https://portfolio-phi-khaki-ld0kixjk2l.vercel.app/polymath) |
-| [Morsel](morsel/) | Eight questions on a picnic blanket, each with the reason | [open](https://portfolio-phi-khaki-ld0kixjk2l.vercel.app/morsel) |
-| [Barb](barb/) | A red pen for posts that sound like a chatbot | [open](https://portfolio-phi-khaki-ld0kixjk2l.vercel.app/barb) |
-| [Dry Run](dry-run/) | See which refunds an agent would have paid by mistake | [open](https://portfolio-phi-khaki-ld0kixjk2l.vercel.app/dry-run) |
-| [Second Listen](second-listen/) | Find the moment a voice agent call went wrong | [open](https://portfolio-phi-khaki-ld0kixjk2l.vercel.app/second-listen) |
-| [Rally](rally/) | Your camera checks your table tennis strokes | [open](https://portfolio-phi-khaki-ld0kixjk2l.vercel.app/rally) |
-| [Tally](tally/) | Six habits on a chalkboard, and a dog who notices | [open](https://portfolio-phi-khaki-ld0kixjk2l.vercel.app/tally) |
-| Shop | What is for sale, and what is free | [open](https://portfolio-phi-khaki-ld0kixjk2l.vercel.app/shop) |
+| [Expiry Day](https://github.com/shortlisted159/apps/tree/main/expiry-day) | A trading terminal for one option week, with pretend money | [open](https://expiry-day.vercel.app) |
+| [Axiom](https://github.com/shortlisted159/apps/tree/main/axiom) | Mental maths games on an old calculator | [open](https://play-axiom.vercel.app) |
+| [Polymath](https://github.com/shortlisted159/apps/tree/main/polymath) | A card catalogue of ideas, and a card on anything you ask for | [open](https://polymath-cards.vercel.app) |
+| [Morsel](https://github.com/shortlisted159/apps/tree/main/morsel) | Eight questions on a picnic blanket, each with the reason | [open](https://play-morsel.vercel.app) |
+| [Barb](https://github.com/shortlisted159/apps/tree/main/barb) | A red pen for posts that sound like a chatbot | [open](https://ask-barb.vercel.app) |
+| [Dry Run](https://github.com/shortlisted159/apps/tree/main/dry-run) | See which refunds an agent would have paid by mistake | [open](https://dry-run-agent.vercel.app) |
+| [Second Listen](https://github.com/shortlisted159/apps/tree/main/second-listen) | Find the moment a voice agent call went wrong | [open](https://second-listen-calls.vercel.app) |
+| [Rally](https://github.com/shortlisted159/apps/tree/main/rally) | Your camera checks your table tennis strokes | [open](https://play-rally.vercel.app) |
+| [Tally](https://github.com/shortlisted159/apps/tree/main/tally) | Six habits on a chalkboard, and a dog who notices | [open](https://tally-biscuit.vercel.app) |
+| [Shop](https://github.com/shortlisted159/apps/tree/main/shop) | What is for sale, and what is free | [open](https://sanjukta-shop.vercel.app) |
 
-More apps are in [shortlisted159/apps](https://github.com/shortlisted159/apps), and the desk pet is in [Mochi-the-Tamagotchi](https://github.com/shortlisted159/Mochi-the-Tamagotchi).
+The code for these, and for Birth Star, Keyprint, Horizon, Grain and the UPI QR designer, is in [shortlisted159/apps](https://github.com/shortlisted159/apps). Knock-On is in [shortlisted159/knock-on](https://github.com/shortlisted159/knock-on), and the desk pet is in [Mochi-the-Tamagotchi](https://github.com/shortlisted159/Mochi-the-Tamagotchi).
 
-![Expiry Day](docs/expiry-day.jpg)
-![Polymath](docs/polymath.jpg)
-![Tally](docs/tally.jpg)
-![Axiom](docs/axiom.jpg)
-![Second Listen](docs/second-listen.jpg)
+Old links such as `/axiom` still work. `assets/moved.js` sends people on, and offers to bring their saved progress if they have any.
 
 ## Layout
 - `index.html`: the whole page (styles, scripts and content in one file)
 - `assets/`: images and video, named by content hash. A changed file gets a new name, so the long browser cache never shows a stale image.
-- `shop/`: what is for sale or free, with links to Gumroad
-- `docs/`: screenshots for these READMEs. Not deployed
-- `tests/`: a script that walks every screen and looks for layout faults. Not deployed
-- `vercel.json`: caching for `assets/`, short links
-
-## Checking the layout
-`tests/walk.py` opens every app at 390, 820 and 1366 pixels wide, taps through its screens, and reports text that is cut off, overlapping, too faint or too small. It saves a picture of each step in `tests/out`. Run it after any change to the styles; the file says how. The trading rules and Barb's notes have their own tests in `expiry-day/` and `barb/`.
+- `vercel.json`: caching for `assets/`, short links, and redirects for the apps that moved
 
 ## Making changes
 1. Edit `index.html`, or add media to `assets/` and reference it as `assets/<name>`.
@@ -48,4 +39,4 @@ More apps are in [shortlisted159/apps](https://github.com/shortlisted159/apps), 
 - No real customer data, client names on Kenko pages, or release dates.
 - No em dashes.
 
-- Each app keeps its own colours and type. Fonts are in `assets/fonts/`, so nothing loads from Google.
+- Fonts are in `assets/fonts/`, so nothing loads from Google.

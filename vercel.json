@@ -37,8 +37,68 @@
       "permanent": false
     },
     {
-      "source": "/barb/barb-0.3.1.zip",
-      "destination": "/barb/barb-0.3.2.zip",
+      "source": "/axiom/:path+",
+      "destination": "https://play-axiom.vercel.app/:path+",
+      "permanent": false
+    },
+    {
+      "source": "/morsel/:path+",
+      "destination": "https://play-morsel.vercel.app/:path+",
+      "permanent": false
+    },
+    {
+      "source": "/expiry-day/:path+",
+      "destination": "https://expiry-day.vercel.app/:path+",
+      "permanent": false
+    },
+    {
+      "source": "/barb/:path+",
+      "destination": "https://ask-barb.vercel.app/:path+",
+      "permanent": false
+    },
+    {
+      "source": "/rally/:path+",
+      "destination": "https://play-rally.vercel.app/:path+",
+      "permanent": false
+    },
+    {
+      "source": "/tally/:path+",
+      "destination": "https://tally-biscuit.vercel.app/:path+",
+      "permanent": false
+    },
+    {
+      "source": "/dry-run/:path+",
+      "destination": "https://dry-run-agent.vercel.app/:path+",
+      "permanent": false
+    },
+    {
+      "source": "/dry-run",
+      "destination": "https://dry-run-agent.vercel.app",
+      "permanent": false
+    },
+    {
+      "source": "/second-listen/:path+",
+      "destination": "https://second-listen-calls.vercel.app/:path+",
+      "permanent": false
+    },
+    {
+      "source": "/second-listen",
+      "destination": "https://second-listen-calls.vercel.app",
+      "permanent": false
+    },
+    {
+      "source": "/polymath/:path+",
+      "destination": "https://polymath-cards.vercel.app/:path+",
+      "permanent": false
+    },
+    {
+      "source": "/shop/:path+",
+      "destination": "https://sanjukta-shop.vercel.app/:path+",
+      "permanent": false
+    },
+    {
+      "source": "/shop",
+      "destination": "https://sanjukta-shop.vercel.app",
       "permanent": false
     }
   ],
