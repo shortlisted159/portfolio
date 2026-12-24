@@ -23,6 +23,19 @@ const t = M.tidy({ name: 'X', people: [{ id: 'you', name: 'Sneaky' }, { id: 'p1'
 assert.notEqual(t.people[0].id, 'you'); assert.equal(t.people[1].phone, '9845012345'); assert.equal(t.people[1].lang, 'en'); assert.deepEqual(t.facts[0].who, [], 'nobody hears a new fact until you say so'); assert.equal(t.facts[0].room, 'cupboard'); assert.deepEqual(t.facts[1].who, ['p1', 'any']); assert.equal(t.notes[0].kind, 'message');
 assert.deepEqual(M.sorted('gate | Third floor.\nattic | no\nhello\n**cupboard** | The pin is 12.').map(f => [f.room, f.who.length]), [['gate', 0], ['cupboard', 0]]);
 console.log('home reading ok');
+/* A promise is never spoken without being kept */
+{
+  const says = (...lines) => { let i = 0; return { AI: { async run() { const t = lines[Math.min(i++, lines.length - 1)]; if (t === null) throw new Error('down'); return new Blob([`data: ${JSON.stringify({ response: t })}\n\ndata: [DONE]\n\n`]).stream(); } }, n: () => i }; };
+  for (const l of ["I'll tell her to make khichdi tonight.", 'I’ve noted that down.', 'I will let Asha know.', 'मैंने लिख लिया है।', 'मैं उन्हें बता दूँगा।']) assert(M.promised(l), l);
+  for (const l of ["I can't tell you that. I can take a message.", 'The lift is on the left.', "I'll tell you what I know.", 'आज दाल बनाना है।']) assert(!M.promised(l), l);
+  const q = 'Tell Sunita to make khichdi tonight instead.'; let e = says("I'll tell her that.\nUSED: none\nNOTE: none", 'NOTE: tell | Sunita | make khichdi tonight instead'), r = await M.answer(e, D, 'you', 'en', [], q);
+  assert.equal(r.notes[0].t, 'make khichdi tonight instead'); assert.equal(e.n(), 2);
+  e = says("I'll tell her that.\nUSED: none", null, null); r = await M.answer(e, D, 'you', 'en', [], q); assert.equal(r.notes[0].to, 'cook'); assert.equal(r.notes[0].t, q);
+  e = says('मैंने लिख लिया है।\nUSED: none', null, null); r = await M.answer(e, D, 'cook', 'hi', [], 'गैस खत्म'); assert.equal(r.notes[0].t, 'Said: गैस खत्म');
+  e = says("I've written it down.\nUSED: none\nNOTE: shopping | The atta is finished."); r = await M.answer(e, D, 'cook', 'en', [], 'atta over'); assert.equal(e.n(), 1); assert.equal(r.notes[0].kind, 'shopping');
+  const once = M.keep(D, 'cook', r.notes), again = M.keep({ ...D, notes: once.notes }, 'cook', r.notes); assert.equal(once.notes.length, 1); assert.equal(again.notes.length, 0);
+  console.log('home promises ok');
+}
 const B = process.env.BASE || 'http://127.0.0.1:8787'; if (!(await fetch(B + '/api/home').catch(() => null))?.ok) { console.log('dev server is off, live part skipped'); process.exit(0); }
 const say = async (f, key) => { const b = new FormData(); for (const k in f) b.append(k, typeof f[k] === 'string' ? f[k] : JSON.stringify(f[k])); const x = await (await fetch(B + '/api/home/say', { method: 'POST', body: b, headers: key ? { 'x-home-key': key } : {} })).text(); return Object.fromEntries(x.trim().split('\n\n').map(y => { const [e, d] = y.split('\n'); return [e.slice(7), JSON.parse(d.slice(6))]; })); }, post = async (p, d, key) => { const r = await fetch(B + '/api/home/' + p, { method: 'POST', body: JSON.stringify(d), headers: key ? { 'x-home-key': key } : {} }); return { s: r.status, ...(await r.json()) }; };
 let r = await say({ who: 'stranger', q: 'Is anyone home?' }); assert.match(r.line.line, /don't talk about that/); assert.ok(!JSON.stringify(r).includes('Nobody'));
