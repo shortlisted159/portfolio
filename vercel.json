@@ -2,6 +2,11 @@
   "cleanUrls": true,
   "redirects": [
     {
+      "source": "/hang-up",
+      "destination": "https://the-operator.sanjuktas40.workers.dev/hangup/",
+      "permanent": false
+    },
+    {
       "source": "/second-take",
       "destination": "https://the-operator.sanjuktas40.workers.dev/take/",
       "permanent": false

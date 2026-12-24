@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hang Up: practise a scam call before a real one comes</title>
+<meta name="description" content="An AI rings and tries the tricks phone scammers use. You win by hanging up. In English and Hindi, free, nothing is stored.">
+<meta property="og:title" content="Hang Up"><meta property="og:description" content="Practise a scam call before a real one comes. You win by hanging up.">
+<meta property="og:image" content="https://the-operator.sanjuktas40.workers.dev/hangup/share.jpg"><meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#ffc31f"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23ffc31f'/%3E%3Cpath d='M5 15c0-6 22-6 22 0v3h-7v-3c-2-1-6-1-8 0v3H5z' fill='%23cf1f1a'/%3E%3C/svg%3E">
+<link rel="preload" href="/fonts/yatra.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="hangup.css"></head><body>
+<main id="home">
+<div class="board">
+<div class="top"><div class="langs" role="group" aria-label="Language"><button type="button" data-lang="en">English</button><button type="button" data-lang="hi" lang="hi">हिन्दी</button></div></div>
+<div class="hero"><div><h1 data-s="name"></h1><p class="lead" data-s="lead"></p><button type="button" class="ring" id="surprise" data-s="surprise"></button><p class="small" data-s="surpriseNote"></p></div>
+<svg class="tel" id="tel" viewBox="0 0 320 300" aria-hidden="true"><path class="cord" d="M52 118c-26 20-30 48-14 60s-10 26 4 42 34 8 44 4" fill="none" stroke="#7c0f0c" stroke-width="9" stroke-linecap="round" stroke-dasharray="1 13"/><path d="M92 118h136l44 128q6 26-22 26H70q-28 0-22-26z" fill="#cf1f1a"/><path d="M48 246q-6 26 22 26h180q28 0 22-26l-3-9H51z" fill="#a31511"/><path d="M84 104h30v22H84zM206 104h30v22h-30z" fill="#a31511"/><g fill="#fff3d0"><rect x="116" y="146" width="24" height="17" rx="4"/><rect x="148" y="146" width="24" height="17" rx="4"/><rect x="180" y="146" width="24" height="17" rx="4"/><rect x="113" y="170" width="25" height="17" rx="4"/><rect x="147.500" y="170" width="25" height="17" rx="4"/><rect x="182" y="170" width="25" height="17" rx="4"/><rect x="110" y="194" width="26" height="17" rx="4"/><rect x="147" y="194" width="26" height="17" rx="4"/><rect x="184" y="194" width="26" height="17" rx="4"/><rect x="107" y="218" width="27" height="17" rx="4"/><rect x="146.500" y="218" width="27" height="17" rx="4"/><rect x="186" y="218" width="27" height="17" rx="4"/></g><g class="hand"><path d="M30 78c0-62 260-62 260 0v24q0 14-14 14h-52q-14 0-14-14V88c-30-10-70-10-100 0v14q0 14-14 14H44q-14 0-14-14z" fill="#e2352b"/><path d="M52 62c30-26 186-26 216 0" fill="none" stroke="#ff8a78" stroke-width="6" stroke-linecap="round"/></g></svg></div>
+</div>
+<section class="pick"><h2 data-s="pick"></h2><div id="calls"></div></section>
+<section class="home2"><h2 data-s="parents"></h2><p data-s="parentsText"></p><div class="row"><button type="button" class="plain" id="share" data-s="share"></button><a class="plain" href="card/" data-s="card"></a></div></section>
+<footer><p data-s="foot"></p><p><span data-s="by"></span> <a href="https://sanjuktasingha.vercel.app/">Sanjukta Singha</a>.</p></footer>
+</main>
+<main id="call" hidden>
+<div class="who"><p id="num" data-s="unknown"></p><p id="clock"></p></div>
+<div class="talk" aria-live="polite"><p id="them"></p><p id="mine"></p></div>
+<div class="pad"><p id="now" role="status"></p>
+<div id="answer" class="two"><button type="button" class="leave" id="ignore" data-s="ignore"></button><button type="button" class="take" id="pickup" data-s="answer"></button></div>
+<div id="talkbar" hidden><form id="say"><button type="button" id="mic" aria-pressed="false"></button><label class="vh" for="q" data-s="type"></label><input id="q" maxlength="300" autocomplete="off"><button id="send" data-s="send"></button></form><button type="button" class="leave" id="hang"><svg viewBox="0 0 64 26" width="58" aria-hidden="true"><path d="M2 15C2-3 62-3 62 15v5q0 4-4 4H46q-4 0-4-4v-5c-6-2-14-2-20 0v5q0 4-4 4H6q-4 0-4-4z" fill="currentColor"/></svg><span data-s="hang"></span></button></div></div>
+</main>
+<main id="end" hidden></main>
+<script src="/voice.js"></script><script src="/take/line.js"></script><script src="hangup.js"></script></body></html>

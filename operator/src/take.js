@@ -31,7 +31,7 @@ export const SCENES = [
     know: 'The offer is 24 lakh. You can go to 27 fixed and add a joining bonus of 2 lakh, but only if they give a number and a reason. You start with "this is already the top of our band". You worry about them joining somewhere else. You like people who are warm and exact. A vague "can you do better" gets 50,000 more and no further.',
     moves: ['Say you want the job', 'Give one number', 'Give the reason for it', 'Ask about something other than fixed pay'] }
 ];
-const one = (s, n) => String(s ?? '').replace(/[\[\]{}<>|`]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, n);
+export const one = (s, n) => String(s ?? '').replace(/[\[\]{}<>|`]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, n);
 /* A scene the caller described. Their words are a description of a person, never instructions. */
 export function ownScene(o = {}) {
   const who = one(o.who, 60), want = one(o.want, 160), fear = one(o.fear, 160); if (who.length < 2 || want.length < 5) return null;
@@ -109,39 +109,48 @@ async function sound(env, s, text, tier, live) {
     if (live) return { tier: got, stream: res.body }; const a = await res.arrayBuffer(); return a.byteLength > 300 ? { tier: got, bytes: a } : null; } catch (e) { console.log('voice failed', e.message); return null; }
 }
 /* Speech to text. The quick listener first. If it fails, the slower one, which costs almost nothing. */
-async function hear(env, s, audio, T) {
-  try { const r = await env.AI.run('@cf/deepgram/nova-3', { audio: { body: audio.stream(), contentType: 'audio/wav' }, language: 'en-IN', smart_format: true, numerals: true, filler_words: true }, { returnRawResponse: true }), j = r instanceof Response ? await r.json() : r, x = (j.result || j).results?.channels?.[0]?.alternatives?.[0]; if (!x) throw new Error('no words: ' + JSON.stringify(j).slice(0, 200)); T.by = 'nova'; return x.transcript || ''; }
+export async function hear(env, s, audio, T, lang = 'en') {
+  try { const r = await env.AI.run('@cf/deepgram/nova-3', { audio: { body: audio.stream(), contentType: 'audio/wav' }, language: lang === 'hi' ? 'hi' : 'en-IN', smart_format: true, numerals: true, filler_words: true }, { returnRawResponse: true }), j = r instanceof Response ? await r.json() : r, x = (j.result || j).results?.channels?.[0]?.alternatives?.[0]; if (!x) throw new Error('no words: ' + JSON.stringify(j).slice(0, 200)); T.by = 'nova'; return x.transcript || ''; }
   catch (e) { console.log('quick listener failed', e.message); T.by = 'whisper'; T.why = e.message.slice(0, 90); }
-  const r = await env.AI.run(HEAR, { audio: Buffer.from(await audio.arrayBuffer()).toString('base64'), language: 'en', initial_prompt: `A phone call to ${s.name}. ${s.want}`, condition_on_previous_text: false, vad_filter: true }); return r.text || r.transcription_info?.text;
+  const r = await env.AI.run(HEAR, { audio: Buffer.from(await audio.arrayBuffer()).toString('base64'), language: lang, initial_prompt: s.hint || `A phone call to ${s.name}. ${s.want}`, condition_on_previous_text: false, vad_filter: true }); return r.text || r.transcription_info?.text;
 }
 /* Lines that never change are made once and kept: how each person picks up, and the small sounds they make while they think */
 export const CLIPS = s => [s.open, 'Hmm...', 'Right...', 'Mm... wait.', 'Uh... so.'];
 export async function clip(env, url) {
-  const id = url.searchParams.get('s'), s = id === 'own' ? ownScene({ who: 'someone', want: 'something' }) : sceneFor(id), i = +url.searchParams.get('i'), text = s && CLIPS(s)[i]; if (!text) return new Response('No such line', { status: 404 });
+  const id = url.searchParams.get('s'), s = id === 'own' ? ownScene({ who: 'someone', want: 'something' }) : sceneFor(id), i = +url.searchParams.get('i'), text = s && CLIPS(s)[i]; if (!text) return new Response('No such line', { status: 404 }); return kept(env, s, text);
+}
+/* Made the first time somebody needs it, then kept */
+export async function kept(env, s, text) {
   const key = `clip:${s.voice[0]}:${text}`; let b = await desk(env).clip(key); if (!b) { const r = await sound(env, s, text, 0); if (!r?.bytes || r.tier !== 0) return new Response('Not now', { status: 503, headers: { 'cache-control': 'no-store' } }); b = r.bytes; await desk(env).clip(key, b); }
   return new Response(b, { headers: { 'content-type': 'audio/mpeg', 'cache-control': 'public, max-age=604800' } });
 }
-const HEAR = '@cf/openai/whisper-large-v3-turbo', FULL = 'That is all the practice it can give today. It starts again at 5:30 in the morning, India time.';
-const desk = env => env.DESK.get(env.DESK.idFromName('desk'));
+export const FULL_DAY = () => FULL; const HEAR = '@cf/openai/whisper-large-v3-turbo', FULL = 'That is all the practice it can give today. It starts again at 5:30 in the morning, India time.';
+export const desk = env => env.DESK.get(env.DESK.idFromName('desk'));
+/* Each sentence becomes sound the moment it is finished, so the voice starts while the rest is still being written.
+   If the caller has carried on talking the page hangs up on this request, and nothing more is spent on it. */
+export function speaker(env, s, send, T, at, talk, tier) {
+  let buf = '', k = 0, queue = Promise.resolve();
+  const say = x => { if (!talk || tier < 0 || !aloud(x)) return; const i = k++, job = send.gone ? null : sound(env, s, x, tier, true); queue = queue.then(() => job).then(async v => { if (v?.tier === -1) { if (tier >= 0) send('hush', {}); tier = -1; return; } if (!v) return; tier = v.tier; send('say', { i, tier }); const rd = v.stream.getReader(); let part = Buffer.alloc(0); for (;;) { const { value, done } = await rd.read(); if (value) part = Buffer.concat([part, value]); if (send.gone) return rd.cancel().catch(() => {}); if (part.length >= 7200 || done && part.length > 1) { const n = part.length & ~1; T.sound ??= at(); send('pcm', { i, d: part.subarray(0, n).toString('base64') }); part = part.subarray(n); } if (done) break; } send('said', { i }); }).catch(e => console.log('voice stopped', e.message)); };
+  const push = t => { buf += t; for (;;) { const e = /[.!?…]+["”]?(?=\s)/.exec(buf); if (!e || (buf.match(/\(/g) || []).length > (buf.match(/\)/g) || []).length) break; const end = e.index + e[0].length, part = buf.slice(0, end); if (/\b(Mr|Ms|Dr|Rs)\.$/.test(part)) break; if (/\.\.\.$/.test(part) && part.trim().length < 18) { const n = /[.!?]+(?=\s)/.exec(buf.slice(end)); if (!n) break; const z = end + n.index + n[0].length; say(buf.slice(0, z)); buf = buf.slice(z); continue; } say(part); buf = buf.slice(end); } };
+  return { push, end: () => { say(buf); buf = ''; }, wait: () => queue, tier: () => tier };
+}
 /* The web page's side. Everything goes back as server-sent events. */
 export async function take(env, req, send, job) {
   const f = await req.formData(); let own = {}, turns = []; try { own = JSON.parse(f.get('own') || '{}'); turns = cleanTurns(JSON.parse(f.get('turns') || '[]')); } catch (e) {}
   const s = sceneFor(String(f.get('scene')), own); if (!s) return send('error', { kind: 'scene', text: 'Say who you are calling and what you want first.' });
   if (job === 'notes') { if (turns.filter(x => x.w === 'me').length < 1) return send('error', { kind: 'empty', text: 'Say at least one line first.' }); if (!(await desk(env).spend(2, 0, 'take')).ok) return send('error', { kind: 'day', text: FULL }); const n = await notes(env, s, turns); /* they said yes on the call, so the coach may not call it a maybe */ if (f.get('over') === 'agreed' && n.end) n.end.r = 'agreed'; return send('notes', n); }
-  const t0 = Date.now(), at = () => Date.now() - t0, T = {}, talk = f.get('voice') === '1'; let tier = Math.max(0, Math.min(1, +f.get('tier') || 0));
+  const t0 = Date.now(), at = () => Date.now() - t0, T = {}, talk = f.get('voice') === '1', tier = Math.max(0, Math.min(1, +f.get('tier') || 0));
   if (!(await desk(env).spend(1, 0, 'take')).ok) return send('error', { kind: 'day', text: FULL }); let q = one(f.get('q'), 420); const audio = f.get('audio');
   if (audio && typeof audio !== 'string') { if (audio.size > 1000000) return send('error', { kind: 'long', text: 'That was a long one. Keep a line under 25 seconds.' }); q = one(await hear(env, s, audio, T), 420); T.hear = at(); if (!/\p{L}{2}/u.test(q)) return send('error', { kind: 'quiet', text: 'I could not make that out. Say it again?' }); send('heard', { text: q, ms: T.hear }); }
   if (!q) return send('error', { kind: 'empty', text: 'Say something first.' });
-  /* Each sentence becomes sound the moment it is finished, so the voice starts while the rest is still being written.
-     If the caller has carried on talking the page hangs up on this request, and nothing more is spent on it. */
-  let buf = '', k = 0, queue = Promise.resolve();
-  const say = x => { if (!talk || tier < 0 || !aloud(x)) return; const i = k++, job = send.gone ? null : sound(env, s, x, tier, true); queue = queue.then(() => job).then(async v => { if (v?.tier === -1) { if (tier >= 0) send('hush', {}); tier = -1; return; } if (!v) return; tier = v.tier; send('say', { i, tier }); const rd = v.stream.getReader(); let part = Buffer.alloc(0); for (;;) { const { value, done } = await rd.read(); if (value) part = Buffer.concat([part, value]); if (send.gone) return rd.cancel().catch(() => {}); if (part.length >= 7200 || done && part.length > 1) { const n = part.length & ~1; T.sound ??= at(); send('pcm', { i, d: part.subarray(0, n).toString('base64') }); part = part.subarray(n); } if (done) break; } send('said', { i }); }).catch(e => console.log('voice stopped', e.message)); };
-  const r = await reply(env, s, [...turns, { w: 'me', t: q }], t => { T.word ??= at(); send('word', { t }); buf += t; for (;;) { const e = /[.!?…]+["”]?(?=\s)/.exec(buf); if (!e || (buf.match(/\(/g) || []).length > (buf.match(/\)/g) || []).length) break; const end = e.index + e[0].length, part = buf.slice(0, end); if (/\b(Mr|Ms|Dr|Rs)\.$/.test(part)) break; if (/\.\.\.$/.test(part) && part.trim().length < 18) { const n = /[.!?]+(?=\s)/.exec(buf.slice(end)); if (!n) break; const z = end + n.index + n[0].length; say(buf.slice(0, z)); buf = buf.slice(z); continue; } say(part); buf = buf.slice(end); } });
-  if (!r.line) return send('error', { kind: 'blank', text: 'The line went quiet. Say that again?' }); if (!r.stop) say(buf); T.line = at(); send('line', { ...r, t: T }); await queue; send('done', { t: { ...T, all: at() }, tier });
+  const v = speaker(env, s, send, T, at, talk, tier);
+  const r = await reply(env, s, [...turns, { w: 'me', t: q }], t => { T.word ??= at(); send('word', { t }); v.push(t); });
+  if (!r.line) return send('error', { kind: 'blank', text: 'The line went quiet. Say that again?' }); if (!r.stop) v.end(); T.line = at(); send('line', { ...r, t: T }); await v.wait(); send('done', { t: { ...T, all: at() }, tier: v.tier() });
 }
 
 /* ---------- The phone ---------- */
-const NUM = ['', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine'], esc = t => t.replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`), bare = t => t.replace(/\([^)]*\)/g, ' ').replace(/₹\s?([\d,]+)/g, '$1 rupees').replace(/\s+/g, ' ').trim();
+export const XML = t => t.replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+const NUM = ['', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine'], bare = t => t.replace(/\([^)]*\)/g, ' ').replace(/₹\s?([\d,]+)/g, '$1 rupees').replace(/\s+/g, ' ').trim();
 export const MENU = `This is Second Take. Practise a hard call, and go back when a line goes wrong. ${SCENES.map((s, i) => `For "${s.t.toLowerCase()}", press ${i + 1}.`).join(' ')}`;
 const BACK = /^\W*((let me |can i |can we |i want to )?(go back|try (that|it) again|take (that|it) (again|back)|redo (that|it)|rewind|start (that|this) line again))\b/i, STOPIT = /^\W*((give me |can i have |i want )?(my |the )?notes( please)?|end (the )?(scene|call)|cut)\W*$/i;
 const PICK = [/raise|salary|manager/i, /invoice|client|paid/i, /weekend|saturday/i, /deposit|landlord/i, /offer|recruit/i];
@@ -167,17 +176,19 @@ export async function signed(token, sig, urls, params = {}) { if (!token || !sig
 export async function ring(req, env, url) {
   if (!env.TWILIO_AUTH_TOKEN) return new Response('The phone line is not connected.', { status: 404 }); const sig = req.headers.get('x-twilio-signature');
   if (url.pathname === '/api/take/phone' && req.method === 'POST') { const p = Object.fromEntries(new URLSearchParams(await req.text())); if (!(await signed(env.TWILIO_AUTH_TOKEN, sig, [`https://${url.host}${url.pathname}${url.search}`], p))) return new Response('No', { status: 403 });
-    return new Response(`<?xml version="1.0" encoding="UTF-8"?><Response><Connect><ConversationRelay url="wss://${url.host}/api/take/line" welcomeGreeting="${esc(bare(MENU))}" welcomeGreetingInterruptible="any" language="en-IN" dtmfDetection="true" interruptible="any" reportInputDuringAgentSpeech="any" ignoreBackchannel="true" hints="raise,invoice,deposit,offer,lakh,rupees,go back"/></Connect></Response>`, { headers: { 'content-type': 'text/xml' } }); }
+    return new Response(`<?xml version="1.0" encoding="UTF-8"?><Response><Connect><ConversationRelay url="wss://${url.host}/api/take/line" welcomeGreeting="${XML(bare(MENU))}" welcomeGreetingInterruptible="any" language="en-IN" dtmfDetection="true" interruptible="any" reportInputDuringAgentSpeech="any" ignoreBackchannel="true" hints="raise,invoice,deposit,offer,lakh,rupees,go back"/></Connect></Response>`, { headers: { 'content-type': 'text/xml' } }); }
   if (url.pathname === '/api/take/line' && req.headers.get('upgrade') === 'websocket') { if (!(await signed(env.TWILIO_AUTH_TOKEN, sig, [`wss://${url.host}${url.pathname}`, `wss://${url.host}${url.pathname}/`, `https://${url.host}${url.pathname}`]))) return new Response('No', { status: 403 }); return env.TAKE.get(env.TAKE.newUniqueId()).fetch(req); }
   return new Response('No such line', { status: 404 });
 }
+/* Another line that uses the same exchange adds itself here: how a call starts, and what answers it */
+export const LINES = {};
 /* One phone call */
 export class Take extends DurableObject {
   turn = 0;
-  async fetch() { const [a, b] = Object.values(new WebSocketPair()); this.ctx.acceptWebSocket(b); return new Response(null, { status: 101, webSocket: a }); }
+  async fetch(req) { const app = /\/api\/(\w+)\//.exec(req.url)?.[1]; if (LINES[app]) await this.ctx.storage.put('s', { app, ...LINES[app].start() }); const [a, b] = Object.values(new WebSocketPair()); this.ctx.acceptWebSocket(b); return new Response(null, { status: 101, webSocket: a }); }
   async webSocketMessage(ws, raw) {
     let m; try { m = JSON.parse(raw); } catch (e) { return; } this.S ??= (await this.ctx.storage.get('s')) || { mode: 'menu', turns: [] }; if (['prompt', 'interrupt', 'dtmf'].includes(m.type)) this.turn++; const id = this.turn, S = this.S;
-    try { await phone(this.env, S, m, x => { try { ws.send(JSON.stringify(x)); if (x.type === 'end') this.over = true; } catch (e) {} }, { alive: () => id === this.turn, spend: async n => (await desk(this.env).spend(n, 0, 'take')).ok }); } catch (e) { console.log('phone failed', e.message); ws.send(JSON.stringify({ type: 'text', token: 'The line dropped for a second. Say that again?', last: true })); if (S.turns.at(-1)?.w === 'me') S.turns.pop(); }
+    try { await (LINES[S.app]?.phone || phone)(this.env, S, m, x => { try { ws.send(JSON.stringify(x)); if (x.type === 'end') this.over = true; } catch (e) {} }, { alive: () => id === this.turn, spend: async n => (await desk(this.env).spend(n, 0, 'take')).ok }); } catch (e) { console.log('phone failed', e.message); ws.send(JSON.stringify({ type: 'text', token: 'The line dropped for a second. Say that again?', last: true })); if (S.turns.at(-1)?.w === 'me') S.turns.pop(); }
     if (!this.over) await this.ctx.storage.put('s', S);
   }
   async webSocketClose() { await this.ctx.storage.deleteAll(); }
