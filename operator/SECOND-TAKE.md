@@ -39,6 +39,18 @@ flowchart LR
 
 `src/take.js` is all of it. `public/take/` is the page. `node test/take.test.mjs` checks the reading of notes, then plays a whole pretend phone call against the dev server: menu, a line, go back, notes, go back to the weak line, win, hang up.
 
+## Why it does not sound like a robot (as much)
+The first version did. [What was wrong and what changed](https://the-operator.sanjuktas40.workers.dev/take/how/), with the before and after to listen to.
+
+- The page guesses that you have finished at your first short pause, and hangs up on the guess if you carry on
+- Speech to text is Deepgram Nova 3, with Whisper behind it if that fails
+- Each sentence is spoken while the next one is being written, and the sound plays as it arrives (`test/pour.test.mjs` checks that the joins are silent)
+- If the answer is late you hear a small "hmm" in the same voice
+- `public/take/line.js` puts the voice on a phone line, or in a room
+- When the free voice for the day runs out, the page goes silent. It never falls back to the device's own reader
+
+Add `?time` to the address to see how long each step took.
+
 ## Put it on a phone number
 1. Deploy the worker (`npx wrangler deploy`).
 2. Add your Twilio auth token as a secret called `TWILIO_AUTH_TOKEN` in the Cloudflare dashboard. Until then the phone line is off. Every request is checked against Twilio's signature.

@@ -32,7 +32,7 @@
     /* Raw sound that is still arriving: 16 bit, 24,000 a second. It starts with the first piece and each piece is joined on to the last */
     pour(x, id, go) { const c = this.ctx, step = 24000 / c.sampleRate; let k = 0, at = 0, pos = 0, tail = 0, begun = false; this.parts = [];
       const more = () => { if (id !== this.id) return; while (k < x.pcm.length) { const s = atob(x.pcm[k++]), n = s.length >> 1, y = new Float32Array(n + 1); y[0] = tail; for (let i = 0; i < n; i++) { const v = s.charCodeAt(i * 2) | s.charCodeAt(i * 2 + 1) << 8; y[i + 1] = (v > 32767 ? v - 65536 : v) / 32768; } tail = y[n];
-          const m = Math.max(0, Math.floor((n - pos) / step)); if (!m) continue; const b = c.createBuffer(1, m, c.sampleRate), o = b.getChannelData(0); for (let i = 0; i < m; i++) { const p = pos + i * step, a = Math.floor(p); o[i] = y[a] + ((y[a + 1] ?? y[a]) - y[a]) * (p - a); } pos = pos + m * step - n;
+          const m = Math.max(0, Math.floor((n - pos) / step) + 1); if (!m) { pos -= n; continue; } const b = c.createBuffer(1, m, c.sampleRate), o = b.getChannelData(0); for (let i = 0; i < m; i++) { const p = pos + i * step, a = Math.floor(p); o[i] = y[a] + ((y[a + 1] ?? y[a]) - y[a]) * (p - a); } pos = pos + m * step - n;
           const src = c.createBufferSource(); src.buffer = b; src.connect(this.out || c.destination); at = Math.max(at, c.currentTime + (begun ? .01 : .04)); src.start(at); at += b.duration; this.parts.push(src); if (!begun) { begun = true; this.h.sound?.(x); } }
         if (x.done) setTimeout(() => { if (id === this.id) { this.parts = null; go(); } }, Math.max(0, (at - c.currentTime) * 1000)); };
       x.more = more; more(); }

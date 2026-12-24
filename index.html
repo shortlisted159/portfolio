@@ -2364,7 +2364,7 @@ button.job .jc b{text-decoration:underline;text-decoration-color:var(--gold);tex
     <p class="hi-sub">I’m Sanjukta, a product manager. Four years of building products, one of them my own. At o9 Solutions I build AI agents and the small apps that sit around them.</p>
     <div class="askbox" id="askHero">
       <form class="aform"><input maxlength="400" autocomplete="off" enterkeyhint="send" aria-label="Ask about my work" placeholder="Ask about my work"><button>Ask</button></form>
-      <div class="achips"><button type="button">What has she shipped?</button><button type="button">What went wrong with the phone agent?</button><button type="button">Has she sold a company?</button><a href="https://the-operator.sanjuktas40.workers.dev/#match" target="_blank" rel="noopener">Hiring? Paste the job</a><a href="https://the-operator.sanjuktas40.workers.dev/#call" target="_blank" rel="noopener">Talk to it</a></div>
+      <div class="achips"><button type="button">What has she shipped?</button><button type="button">What went wrong with the phone agent?</button><button type="button">Has she sold a company?</button><a href="https://the-operator.sanjuktas40.workers.dev/#match" target="_blank" rel="noopener">Hiring? Paste the job</a><a href="https://the-operator.sanjuktas40.workers.dev/#call" target="_blank" rel="noopener">Talk to it</a><a href="#hearit" id="hearChip">Hear a call</a></div>
       <div class="aout" aria-live="polite" hidden></div>
     </div>
   </section>
@@ -2384,6 +2384,8 @@ button.job .jc b{text-decoration:underline;text-decoration-color:var(--gold);tex
         <ol class="vis deal" aria-hidden="true"><li>Listed</li><li>Under contract</li><li>Inspections</li><li>Loan and title</li><li>Closed</li></ol></article>
     </div>
   </section>
+
+  <section class="hs" id="hearit" aria-label="Hear a call" hidden><div data-take-demo data-title="Hear one call go wrong, then right" data-text="I built an AI that plays the person you are nervous to call. Press play. When the line goes wrong, she goes back and says it differently."></div></section>
 
   <section class="hs" aria-labelledby="made-h">
     <div class="hh"><h2 id="made-h">Made after hours</h2><button class="more" data-goto="Shipped" id="allBuilt">See all of them</button></div>
@@ -6871,5 +6873,7 @@ if(typeof liquid==='function') $$('.wstage.glass, .agent.glass, .ag-plat.glass, 
 })();
 </script>
 <script src="assets/relay-1.js" data-app="portfolio" defer></script>
+<script src="https://the-operator.sanjuktas40.workers.dev/take/demo.js" defer onload="document.getElementById('hearit').hidden=false"></script>
+<script>document.getElementById('hearChip').addEventListener('click',e=>{e.preventDefault();const s=document.getElementById('hearit');s.hidden=false;s.scrollIntoView({behavior:'smooth',block:'center'});s.querySelector('button')?.focus({preventScroll:true})});</script>
 </body>
 </html>

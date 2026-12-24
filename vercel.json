@@ -2,6 +2,16 @@
   "cleanUrls": true,
   "redirects": [
     {
+      "source": "/second-take",
+      "destination": "https://the-operator.sanjuktas40.workers.dev/take/",
+      "permanent": false
+    },
+    {
+      "source": "/less-robot",
+      "destination": "https://the-operator.sanjuktas40.workers.dev/take/how/",
+      "permanent": false
+    },
+    {
       "source": "/o9",
       "destination": "/#work",
       "permanent": false
