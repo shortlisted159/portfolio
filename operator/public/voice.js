@@ -24,11 +24,21 @@
   class Mouth {
     constructor(h) { this.h = h; this.q = []; this.busy = false; this.id = 0; }
     add(x) { this.q.push(x); if (!this.busy) this.next(); }
-    async next() { const x = this.q.shift(), id = this.id; if (!x) { this.busy = false; this.h.idle(); return; } this.busy = true; this.h.talk(); const go = () => { if (id === this.id) this.next(); };
+    async next() { const x = this.q.shift(), id = this.id; if (!x) { this.busy = false; this.h.idle(); return; } this.now = x; this.busy = true; this.h.talk(); const go = () => { if (id === this.id) this.next(); };
       if ((x.mp3 || x.bytes) && this.ctx) { try { const b = x.bytes ? x.bytes.slice(0) : Uint8Array.from(atob(x.mp3), c => c.charCodeAt(0)).buffer, a = await this.ctx.decodeAudioData(b); if (id !== this.id) return; const s = this.src = this.ctx.createBufferSource(); s.buffer = a; s.connect(this.out || this.ctx.destination); s.onended = go; s.start(); this.h.sound?.(x); return; } catch (e) { if (id !== this.id) return; } }
+      if (x.pcm && this.ctx) return this.pour(x, id, go);
       if (x.only) return go(); /* a line that is only worth hearing in its own voice */
       if ('speechSynthesis' in window) { const u = new SpeechSynthesisUtterance(x.text); u.lang = 'en-IN'; let done = false; const end = () => { if (!done) { done = true; clearTimeout(t); go(); } }, t = setTimeout(end, 2500 + x.text.length * 95); u.onend = u.onerror = end; speechSynthesis.speak(u); } else setTimeout(go, 400); }
-    stop() { this.id++; this.q = []; this.busy = false; try { if (this.src) { this.src.onended = null; this.src.stop(); } } catch (e) {} this.src = null; if ('speechSynthesis' in window) speechSynthesis.cancel(); }
+    /* Raw sound that is still arriving: 16 bit, 24,000 a second. It starts with the first piece and each piece is joined on to the last */
+    pour(x, id, go) { const c = this.ctx, step = 24000 / c.sampleRate; let k = 0, at = 0, pos = 0, tail = 0, begun = false; this.parts = [];
+      const more = () => { if (id !== this.id) return; while (k < x.pcm.length) { const s = atob(x.pcm[k++]), n = s.length >> 1, y = new Float32Array(n + 1); y[0] = tail; for (let i = 0; i < n; i++) { const v = s.charCodeAt(i * 2) | s.charCodeAt(i * 2 + 1) << 8; y[i + 1] = (v > 32767 ? v - 65536 : v) / 32768; } tail = y[n];
+          const m = Math.max(0, Math.floor((n - pos) / step)); if (!m) continue; const b = c.createBuffer(1, m, c.sampleRate), o = b.getChannelData(0); for (let i = 0; i < m; i++) { const p = pos + i * step, a = Math.floor(p); o[i] = y[a] + ((y[a + 1] ?? y[a]) - y[a]) * (p - a); } pos = pos + m * step - n;
+          const src = c.createBufferSource(); src.buffer = b; src.connect(this.out || c.destination); at = Math.max(at, c.currentTime + (begun ? .01 : .04)); src.start(at); at += b.duration; this.parts.push(src); if (!begun) { begun = true; this.h.sound?.(x); } }
+        if (x.done) setTimeout(() => { if (id === this.id) { this.parts = null; go(); } }, Math.max(0, (at - c.currentTime) * 1000)); };
+      x.more = more; more(); }
+    /* Moves on from a sound that is only filling the silence */
+    skip() { if (this.now?.um && this.src) try { this.src.stop(); } catch (e) {} }
+    stop() { this.id++; this.q = []; this.busy = false; for (const p of this.parts || []) try { p.stop(); } catch (e) {} this.parts = null; try { if (this.src) { this.src.onended = null; this.src.stop(); } } catch (e) {} this.src = null; if ('speechSynthesis' in window) speechSynthesis.cancel(); }
   }
   window.PHONE = { Ear, Mouth, Turn, wav };
 })();
