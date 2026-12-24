@@ -1,0 +1,48 @@
+# Somebody's Home
+
+An agent that takes your calls. It knows what you know, and each caller hears only what you have allowed.
+
+**Try it:** https://the-operator.sanjuktas40.workers.dev/home/
+
+![The house, with the shutters open for what this caller may hear](public/home/share.jpg)
+
+## The problem
+Everyone who needs something from your home rings you: the cook who cannot start until she knows what to make, the delivery person at the gate, the plumber who cannot find the valve. They ring in the middle of your working day, and the answer is nearly always something you already know.
+
+## What it does
+- Picks up, says it is an AI, and answers in English, Hindi, Bengali or Kannada
+- Tells each caller only what you have opened to them
+- Writes things down for you: "the atta is finished" goes on your list
+- Passes things on: tell it "ask Sunita to make khichdi", and she hears it when she next calls
+- Tells you what happened today when you ring
+
+## How it keeps a secret
+```mermaid
+flowchart LR
+  C[Caller] --> W[Who is this?<br/>saved number, or a stranger]
+  W --> F[hears<br/>drops every fact this caller may not hear]
+  F --> M[Model<br/>writes one line]
+  M --> S[safe<br/>checks each sentence]
+  S -->|fine| V[Voice]
+  S -->|who is in, or a number it was not given| D[A fixed polite line]
+  M --> N[Notes for you]
+```
+- **It is never told.** The filter runs before the model is asked. A clever caller cannot talk the model into telling what it never had.
+- **It never says who is in.** Every sentence is read before it is spoken. "She is back at seven" is stopped unless that person has been allowed to know.
+- **New facts are yours alone** until you open them to somebody.
+- **A stranger who says they are your brother is a stranger.** To be you on the phone takes your own number and the house word. Numbers can be faked, so the number alone is not enough.
+- **Only you can leave words for others.** A caller cannot make it pass on "give him the key".
+
+## Your own home
+Press Make it mine. You get a secret link, which is the only way in. The home lives in its own Durable Object, found by a hash of that key, and is wiped after four months without use. Nothing about a real home is in this repository: the one in the demo is invented.
+
+## On a phone number
+Built for [Twilio Conversation Relay](https://www.twilio.com/docs/voice/conversationrelay).
+1. Add your Twilio auth token as a secret called `TWILIO_AUTH_TOKEN`.
+2. To answer for your own home and not the demo, add the key from your private link as a secret called `HOME_KEY`.
+3. Set the number's voice webhook to `https://<your worker>/api/home/phone`, method POST.
+
+`src/home.js` is all of it. `node test/home.test.mjs` tries to trick it, then runs a private home and a pretend phone call.
+
+## Not proven yet
+No cook, plumber or delivery person has used it. The phone line has only been tested against a pretend one.
