@@ -30,7 +30,9 @@ console.log('home reading ok');
   for (const l of ["I can't tell you that. I can take a message.", 'The lift is on the left.', "I'll tell you what I know.", 'आज दाल बनाना है।']) assert(!M.promised(l), l);
   const q = 'Tell Sunita to make khichdi tonight instead.'; let e = says("I'll tell her that.\nUSED: none\nNOTE: none", 'NOTE: tell | Sunita | make khichdi tonight instead'), r = await M.answer(e, D, 'you', 'en', [], q);
   assert.equal(r.notes[0].t, 'make khichdi tonight instead'); assert.equal(e.n(), 2);
-  e = says("I'll tell her that.\nUSED: none", null, null); r = await M.answer(e, D, 'you', 'en', [], q); assert.equal(r.notes[0].to, 'cook'); assert.equal(r.notes[0].t, q);
+  e = says("I'll tell her that.\nUSED: none", null, null); r = await M.answer(e, D, 'you', 'en', [], q); assert.equal(r.notes[0].to, 'cook'); assert.equal(r.notes[0].t, 'make khichdi tonight instead.');
+  for (const n of ['tell | Sunita the cook | make khichdi', 'tell | the cook | make khichdi', 'Sunita | make khichdi', 'tell Sunita | make khichdi', 'tell Sunita to make khichdi']) { e = says(`I'll tell her.\nUSED: none\nNOTE: ${n}`); r = await M.answer(e, D, 'you', 'en', [], 'x'); assert.equal(e.n(), 1, n); assert.deepEqual([r.notes[0].to, r.notes[0].t], ['cook', 'make khichdi'], n); }
+  e = says("Nothing came in. I'll tell Sunita.", null, null); r = await M.answer(e, D, 'you', 'en', [], 'What happened today? And tell Sunita to make khichdi tonight.'); assert.deepEqual(r.notes.map(n => n.t), ['make khichdi tonight.']);
   e = says('मैंने लिख लिया है।\nUSED: none', null, null); r = await M.answer(e, D, 'cook', 'hi', [], 'गैस खत्म'); assert.equal(r.notes[0].t, 'Said: गैस खत्म');
   e = says("I've written it down.\nUSED: none\nNOTE: shopping | The atta is finished."); r = await M.answer(e, D, 'cook', 'en', [], 'atta over'); assert.equal(e.n(), 1); assert.equal(r.notes[0].kind, 'shopping');
   const once = M.keep(D, 'cook', r.notes), again = M.keep({ ...D, notes: once.notes }, 'cook', r.notes); assert.equal(once.notes.length, 1); assert.equal(again.notes.length, 0);
