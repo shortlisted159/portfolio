@@ -76,7 +76,7 @@ export default {
     const url = new URL(req.url), cors = { 'access-control-allow-origin': '*' };
     if (url.pathname === '/api/board') return Response.json({ groups: GROUPS, notes: NOTES.map(({ a, ...n }) => n) }, { headers: { ...cors, 'cache-control': 'public, max-age=300' } });
     if (url.pathname.startsWith('/api/relay/')) return relay(req, env, url);
-    if (url.pathname === '/api/take/scenes') return Response.json(SCENES.map(({ know, ...s }) => s), { headers: { ...cors, 'cache-control': 'public, max-age=300' } });
+    if (url.pathname === '/api/take/scenes') return Response.json(SCENES.map(({ know, low, high, ...s }) => s), { headers: { ...cors, 'cache-control': 'public, max-age=300' } });
     if (url.pathname === '/api/take/phone' || url.pathname === '/api/take/line') return ring(req, env, url);
     const job = url.pathname === '/api/match', act = /^\/api\/take\/(say|notes)$/.exec(url.pathname)?.[1];
     if ((job || act || url.pathname === '/api/ask') && req.method === 'POST') {

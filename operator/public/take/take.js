@@ -15,7 +15,7 @@
     const rd = r.body.getReader(), dec = new TextDecoder(); let buf = '', any = false; for (;;) { const { value, done } = await rd.read(); if (done) break; buf += dec.decode(value, { stream: true }); let i; while ((i = buf.indexOf('\n\n')) >= 0) { const m = /^event: (\w+)\ndata: (.*)$/s.exec(buf.slice(0, i)); buf = buf.slice(i + 2); if (m) { any = true; on(m[1], JSON.parse(m[2])); } } } if (!any) on('error', { text: 'The line went quiet. Say that again?' });
   }
 
-  const moodWord = m => m <= 2 ? 'cold' : m <= 4 ? 'guarded' : m <= 6 ? 'listening' : m <= 8 ? 'coming round' : 'won over';
+  const moodWord = m => m <= 2 ? 'not moving' : m <= 4 ? 'guarded' : m <= 6 ? 'listening' : m <= 8 ? 'coming round' : 'won over';
   function line(x, i, old) {
     const me = x.w === 'me', [par, say] = split(x.t), d = E('div', { className: 'sp' + (old ? ' old' : '') + (x.wait ? ' wait' : '') }, x.off ? null : E('h3', { textContent: me ? 'YOU' : sc.name.toUpperCase() }), par ? E('p', { className: 'par', textContent: `(${par})` }) : null, E('p', { className: 'say', textContent: say || '...' }));
     if (!me && x.mood != null) { const m = E('div', { className: 'mood', role: 'img', 'aria-label': `${sc.name} is ${moodWord(x.mood)}, ${x.mood} out of 10` }); for (let k = 1; k <= 10; k++) m.append(E('i', { className: k <= x.mood ? 'f' : '' })); m.append(E('span', { textContent: moodWord(x.mood) })); d.append(m); }
