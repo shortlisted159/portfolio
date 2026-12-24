@@ -70,7 +70,7 @@ MOVE | <move number> | done, part or no | <number of the YOU line that did it, o
 TURN | <number of the YOU line that helped most, or 0> | <why, at most 16 words>
 COST | <number of the YOU line that cost most, or 0> | <why, at most 16 words>
 SAY | <the same number as COST> | <what to say there instead, in the first person, at most 32 words. Use only facts from the script and the scene. Where a fact of theirs is missing write [your number] or [your example]>
-END | agreed, not yet or no | <what the other person last said they would do, at most 14 words>
+END | agreed, not yet or no | <one full sentence that starts with the other person's name and says what they agreed to or left open, at most 14 words>
 Use agreed only if they said yes to what the caller wants with terms, no only if they refused in words, and not yet for anything vague.`;
 /* Turns the coach's lines into notes. A line number that is not one of the caller's own lines is thrown away, and so is a figure that nobody said. */
 export function readNotes(text, s, turns) {
@@ -80,7 +80,7 @@ export function readNotes(text, s, turns) {
     if (k === 'TURN' && mine(n) && p[2]) N.turn = { n, why: p[2] };
     if (k === 'COST' && mine(n) && p[2]) N.cost = { n, why: p[2] };
     if (k === 'SAY' && N.cost && p[2]) { let say = p[2]; for (const x of strayNumbers(say, all)) say = say.replace(new RegExp(String(x).replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/^(\d+)$/, d => d.split('').join(',?')), 'g'), '[your number]'); N.cost.say = say; }
-    if (k === 'END' && p[1]) N.end = { r: /^agreed/i.test(p[1]) ? 'agreed' : /^no$/i.test(p[1]) ? 'no' : 'not yet', why: p[2] || '' }; }
+    if (k === 'END' && p[1]) N.end = { r: /^agreed/i.test(p[1]) ? 'agreed' : /^no$/i.test(p[1]) ? 'no' : 'not yet', why: (p[2] || '').replace(/^./, c => c.toUpperCase()) }; }
   /* A coach always finds a fault if asked for one. When the call was won, a line that made a good move is not one */
   if (N.cost && N.end?.r === 'agreed' && N.moves.some(m => m.r === 'done' && m.n === N.cost.n)) N.cost = null; if (N.turn && N.cost && N.turn.n === N.cost.n) N.turn = null; return N;
 }
