@@ -9,9 +9,10 @@ Each one has its own address, and the portfolio links to it.
 
 | | What it is | Live |
 |---|---|---|
+| [Gym Buddy](https://github.com/shortlisted159/apps/tree/main/gym-buddy) | A workout plan for two that waits for you | [open](https://two-lane-gym.vercel.app) |
 | [Expiry Day](https://github.com/shortlisted159/apps/tree/main/expiry-day) | A trading terminal for one option week, with pretend money | [open](https://expiry-day.vercel.app) |
 | [Axiom](https://github.com/shortlisted159/apps/tree/main/axiom) | Mental maths games on an old calculator | [open](https://play-axiom.vercel.app) |
-| [Polymath](https://github.com/shortlisted159/apps/tree/main/polymath) | A card catalogue of ideas, and a card on anything you ask for | [open](https://polymath-cards.vercel.app) |
+| [Polymath](https://github.com/shortlisted159/apps/tree/main/polymath) | A card catalogue of ideas, a long read behind each one, and a card on anything you ask for | [open](https://polymath-cards.vercel.app) |
 | [Morsel](https://github.com/shortlisted159/apps/tree/main/morsel) | Eight questions on a picnic blanket, each with the reason | [open](https://play-morsel.vercel.app) |
 | [Barb](https://github.com/shortlisted159/apps/tree/main/barb) | A red pen for posts that sound like a chatbot | [open](https://ask-barb.vercel.app) |
 | [Dry Run](https://github.com/shortlisted159/apps/tree/main/dry-run) | See which refunds an agent would have paid by mistake | [open](https://dry-run-agent.vercel.app) |
@@ -20,7 +21,7 @@ Each one has its own address, and the portfolio links to it.
 | [Tally](https://github.com/shortlisted159/apps/tree/main/tally) | Six habits on a chalkboard, and a dog who notices | [open](https://tally-biscuit.vercel.app) |
 | [Shop](https://github.com/shortlisted159/apps/tree/main/shop) | What is for sale, and what is free | [open](https://sanjukta-shop.vercel.app) |
 
-The code for these, and for Birth Star, Keyprint, Horizon, Grain and the UPI QR designer, is in [shortlisted159/apps](https://github.com/shortlisted159/apps). Knock-On is in [shortlisted159/knock-on](https://github.com/shortlisted159/knock-on), and the desk pet is in [Mochi-the-Tamagotchi](https://github.com/shortlisted159/Mochi-the-Tamagotchi).
+The code for these, and for Birth Star, Keyprint, Horizon, Grain and the UPI QR designer, is in [shortlisted159/apps](https://github.com/shortlisted159/apps). Knock-On is at [play-knock-on.vercel.app](https://play-knock-on.vercel.app), and the desk pet is in [Mochi-the-Tamagotchi](https://github.com/shortlisted159/Mochi-the-Tamagotchi).
 
 Old links such as `/axiom` still work. `assets/moved.js` sends people on, and offers to bring their saved progress if they have any.
 
