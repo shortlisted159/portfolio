@@ -9,8 +9,10 @@ import { DurableObject } from 'cloudflare:workers';
 import { Buffer } from 'node:buffer';
 import { NOTES, keyword, meaning, fuse, searchText, strayNumbers } from './rag.js';
 import { GROUPS } from './knowledge.js';
+import { think } from './models.js';
+import { match } from './match.js';
 
-const EMBED = '@cf/baai/bge-m3', HEAR = '@cf/openai/whisper-large-v3-turbo', SPEAK = '@cf/deepgram/aura-1', THINK = ['@cf/google/gemma-4-26b-a4b-it', '@cf/meta/llama-4-scout-17b-16e-instruct'];
+const EMBED = '@cf/baai/bge-m3', HEAR = '@cf/openai/whisper-large-v3-turbo', SPEAK = '@cf/deepgram/aura-1';
 /* The free plan gives 10,000 units a day. These caps keep a busy day inside it. Past the voice cap the visitor's own device reads the answer. */
 const DAY = { turns: 260, chars: 3400 };
 const RULES = voice => `You are the Operator, an AI that answers calls about Sanjukta Singha, a product manager. You are not Sanjukta. Call her "she" or "Sanjukta".
@@ -36,25 +38,11 @@ async function vectors(env, desk) {
   const all = new Float32Array(flat), d = all.length / n, V = NOTES.map((_, i) => all.subarray(i * d, (i + 1) * d)); V.norm = V.map(v => Math.hypot(...v) || 1); return (ready = V);
 }
 
-/* Reads a model's stream, whichever of the two shapes it uses, and yields plain text */
-async function* text(stream) {
-  const rd = stream.getReader(), dec = new TextDecoder(); let buf = '';
-  for (;;) { const { value, done } = await rd.read(); if (done) return; buf += typeof value === 'string' ? value : dec.decode(value, { stream: true }); let i; while ((i = buf.indexOf('\n')) >= 0) { const line = buf.slice(0, i).trim(); buf = buf.slice(i + 1); if (!line.startsWith('data:')) continue; const d = line.slice(5).trim(); if (d === '[DONE]') return; try { const j = JSON.parse(d), t = j.choices ? j.choices[0]?.delta?.content : j.response; if (t) yield t; } catch (e) {} } }
-}
-/* Asks the first model. If it fails, or has said nothing after 3.5 seconds, the second one is asked as well, and whichever speaks first answers the call. */
-const PATIENCE = 3500;
-export async function think(env, messages, wait = PATIENCE) {
-  const start = async model => { const it = text(await env.AI.run(model, { messages, stream: true, max_completion_tokens: 260, max_tokens: 260, temperature: 0.3, chat_template_kwargs: { enable_thinking: false } })), one = await it.next(); if (one.done) throw new Error('empty answer from ' + model); return { model, it, one }; };
-  let failed; const a = start(THINK[0]), late = new Promise(r => { failed = r; setTimeout(r, wait); }); a.catch(e => { console.log('first model failed', e.message); failed(); });
-  const first = await Promise.race([a.catch(() => null), late]), win = first || await Promise.any([a, start(THINK[1])]).catch(e => { throw e.errors[0]; });
-  return { model: win.model, words: (async function* () { yield win.one.value; yield* win.it; })() };
-}
-
 async function call(env, req, send) {
   const t0 = Date.now(), at = () => Date.now() - t0, form = await req.formData(), voice = form.get('voice') === '1', audio = form.get('audio'), T = {}; let q = String(form.get('q') || '').trim().slice(0, 400), history = [];
   try { history = JSON.parse(form.get('history') || '[]').slice(-6).map(m => ({ role: m.role === 'user' ? 'user' : 'assistant', text: String(m.text).slice(0, 700) })); } catch (e) {}
   const desk = env.DESK.get(env.DESK.idFromName('desk')), left = await desk.spend(1, 0);
-  if (!left.ok) return send('error', { kind: 'day', text: 'The Operator has taken all the calls it can for today. The board opens again at 5:30 in the morning, India time.' });
+  if (!left.ok) return send('error', { kind: 'day', text: 'That is all the questions it can take today. It starts again at 5:30 in the morning, India time.' });
   if (audio && typeof audio !== 'string') {
     if (audio.size > 1000000) return send('error', { kind: 'long', text: 'That was a long one. Try it in under 25 seconds.' });
     const r = await env.AI.run(HEAR, { audio: Buffer.from(await audio.arrayBuffer()).toString('base64'), language: 'en', initial_prompt: 'A question about Sanjukta Singha, o9 Solutions, Kenko, blinkSync, Meru, Knock-On, Mochi, VAPI, RAG.', condition_on_previous_text: false, vad_filter: true });
@@ -76,7 +64,7 @@ async function call(env, req, send) {
     for (;;) { const part = full.slice(spoken, safe), e = /[.!?](?=\s)/.exec(part.length > 24 ? part : ''); if (!e) break; let end = e.index + 1; if (/\b(Mr|Ms|Dr|Rs|vs|e\.g|i\.e)\.$/.test(part.slice(0, end))) break; say(part.slice(0, end)); spoken += end; }
   }
   const end = cut() ?? full.length, answer = full.slice(0, end).trim(); if (end > shown) send('word', { t: full.slice(shown, end).trimEnd() }); say(full.slice(spoken, end)); T.answer = at() - t2;
-  if (!answer) return send('error', { kind: 'blank', text: 'The line went dead. Try that again.' });
+  if (!answer) return send('error', { kind: 'blank', text: 'No answer came back. Ask that again.' });
   const act = /ACTION\s*:\s*(open|email|none)\s*\[?([a-z]*)/i.exec(full.slice(end)) || [], n = act[1] === 'open' && used.find(x => x.id === act[2]);
   send('check', { stray: strayNumbers(answer, pack + ' ' + q), action: n ? { kind: 'open', label: n.g === 'built' || n.g === 'more' && !n.u.includes('sanjuktasingha') ? 'Open ' + n.l.split(',')[0] : 'Read more on her portfolio', url: n.u } : act[1] === 'email' ? { kind: 'email', label: 'Email Sanjukta', url: 'mailto:sanjuktas40@gmail.com?subject=From%20the%20Operator&body=' + encodeURIComponent('I asked: ' + q) } : null });
   await queue; T.all = at(); send('done', { t: T, model: m.model.split('/').pop(), left: left.turns, q });
@@ -86,11 +74,12 @@ export default {
   async fetch(req, env, ctx) {
     const url = new URL(req.url), cors = { 'access-control-allow-origin': '*' };
     if (url.pathname === '/api/board') return Response.json({ groups: GROUPS, notes: NOTES.map(({ a, ...n }) => n) }, { headers: { ...cors, 'cache-control': 'public, max-age=300' } });
-    if (url.pathname === '/api/ask' && req.method === 'POST') {
+    const job = url.pathname === '/api/match';
+    if ((job || url.pathname === '/api/ask') && req.method === 'POST') {
       const who = req.headers.get('cf-connecting-ip') || 'local'; if (env.RATE) { const { success } = await env.RATE.limit({ key: who }); if (!success) return Response.json({ error: 'One at a time. Give it a minute.' }, { status: 429, headers: cors }); }
       if (+req.headers.get('content-length') > 1200000) return Response.json({ error: 'That was a long one. Try it in under 25 seconds.' }, { status: 413, headers: cors });
       const { readable, writable } = new TransformStream(), w = writable.getWriter(), enc = new TextEncoder(), send = (type, d) => { w.write(enc.encode(`event: ${type}\ndata: ${JSON.stringify(d)}\n\n`)).catch(() => {}); };
-      ctx.waitUntil(call(env, req, send).catch(e => { console.log('call failed', e.stack || e.message); const out = /4006|allocation|neurons|limit/i.test(e.message || ''); send('error', out ? { kind: 'day', text: 'Today\'s free computer time is used up. The board opens again at 5:30 in the morning, India time.' } : { kind: 'fault', text: 'The line dropped. Try again in a moment.' }); }).finally(() => w.close().catch(() => {})));
+      ctx.waitUntil((job ? match(env, req, send, { vectors, embed: EMBED }) : call(env, req, send)).catch(e => { console.log('call failed', e.stack || e.message); const out = /4006|allocation|neurons|limit/i.test(e.message || ''); send('error', out ? { kind: 'day', text: 'Today\'s free computer time is used up. It starts again at 5:30 in the morning, India time.' } : { kind: 'fault', text: 'Something broke on the way. Try again in a moment.' }); }).finally(() => w.close().catch(() => {})));
       return new Response(readable, { headers: { 'content-type': 'text/event-stream', 'cache-control': 'no-store', ...cors } });
     }
     if (url.pathname.startsWith('/api/')) return Response.json({ error: 'No such line' }, { status: 404, headers: cors });

@@ -2,7 +2,13 @@
 
 Live: https://the-operator.sanjuktas40.workers.dev/
 
-A live agent for the portfolio. Call it or type to it, and it answers from what the portfolio says. The page is a telephone switchboard: every fact it knows is a socket, and cords plug into the ones an answer came from.
+Ask an AI about my work. Three ways in, one page:
+
+- **Type** a question.
+- **Talk** to it. It answers out loud and you can interrupt.
+- **Match a job.** Paste a posting and get, for each thing it asks for, what my portfolio shows or that it shows nothing.
+
+Every answer sits next to the lines it was read from, with the exact sentence marked. If the portfolio does not say, it says so.
 
 ## What happens on a call
 | Step | What it does | Where |
@@ -26,8 +32,19 @@ flowchart LR
 
 That is RAG: retrieval (find), then augmented generation (answer, with the passages added to the prompt). The model is not trained on anything here.
 
+## What happens to a job posting
+| Step | What it does |
+| --- | --- |
+| Read | A model lists what the job asks for, ten things at most. Code throws away any line whose words are not in the posting |
+| Find | Each line is searched by itself, both ways |
+| Judge | A model calls each one shown, partly or not on the portfolio, and names the note that proves it |
+| Check | Code overrules it: no real note, no yes. Figures must be in that note. Years of experience are compared as numbers |
+
+The posting is a stranger's text, so it is read and never obeyed. There is no match percentage: it would look exact and mean nothing. It is all in `src/match.js`.
+
 ## Why it is built this way
 - **Passages are written by hand, one idea each.** Cutting pages every 500 characters is quicker and finds worse. Each passage names its subject, because it will be read alone.
+- **Proof beside the answer.** `trace()` in `public/app.js` matches each sentence of an answer to the closest sentence it was given. A sentence with no match gets no number.
 - **Two searches.** Keywords are exact and miss paraphrase. Meaning catches paraphrase and is vague about names. On the test questions keywords alone find 29 of 34.
 - **No vector database.** With 68 passages, comparing against all of them takes well under a millisecond. A database such as Vectorize earns its place at tens of thousands.
 - **Sentences, not answers.** Waiting for the full answer before speaking would add a second or more of silence.

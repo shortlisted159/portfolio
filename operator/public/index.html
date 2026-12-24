@@ -1,27 +1,33 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><title>The Operator: ask about Sanjukta Singha's work</title>
+<html lang="en"><head><meta charset="utf-8"><title>Ask about Sanjukta's work: The Operator</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="description" content="A live voice and chat agent that answers from Sanjukta Singha's portfolio, on a switchboard that shows which passages each answer came from.">
-<meta name="theme-color" content="#BFD3C8"><meta property="og:title" content="The Operator"><meta property="og:description" content="Ask about Sanjukta's work, out loud or typed, and watch where the answer is plugged in."><meta property="og:image" content="https://the-operator.sanjuktas40.workers.dev/share.jpg"><meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='10' fill='%2318372F'/%3E%3Ccircle cx='32' cy='38' r='13' fill='none' stroke='%23CBA24C' stroke-width='7'/%3E%3Ccircle cx='32' cy='12' r='6' fill='%23FFB52E'/%3E%3C/svg%3E">
+<meta name="description" content="Ask an AI about Sanjukta Singha's work, out loud or typed, or paste a job and see what fits and what does not. Every answer shows the lines it came from.">
+<meta name="theme-color" content="#BFD3C8"><meta property="og:title" content="Ask about Sanjukta's work"><meta property="og:description" content="Type, talk, or paste a job. Every answer shows the lines it came from."><meta property="og:image" content="https://the-operator.sanjuktas40.workers.dev/share.jpg"><meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='32' fill='%23CE3A2A'/%3E%3Cpath transform='translate(8 18) scale(.75 .8)' d='M3 20C3 8 16 2 32 2s29 6 29 18v7c0 3-2 5-5 5H45c-3 0-5-2-5-5v-7c-5-2-11-2-16 0v7c0 3-2 5-5 5H8c-3 0-5-2-5-5z' fill='%23fff'/%3E%3C/svg%3E">
 <link rel="preload" href="fonts/archivo.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="style.css"></head><body>
-<header><h1>The Operator</h1><p>Ask about Sanjukta Singha's work, out loud or typed. The cords show where each answer comes from.</p><nav><a href="#wiring">How it is wired</a><a href="https://sanjuktasingha.vercel.app">Her portfolio</a></nav></header>
-<main id="stage"><svg id="cords" aria-hidden="true"></svg>
- <section id="board" aria-label="What the Operator knows"></section>
- <section id="desk">
-  <div id="call"><button id="talk" type="button"><svg viewBox="0 0 64 34" aria-hidden="true"><path d="M3 20C3 8 16 2 32 2s29 6 29 18v7c0 3-2 5-5 5H45c-3 0-5-2-5-5v-7c-5-2-11-2-16 0v7c0 3-2 5-5 5H8c-3 0-5-2-5-5z" fill="currentColor"/></svg><b>Talk</b></button><div id="state"><p id="say" role="status">Pick up the phone, or type below.</p><div id="meter" aria-hidden="true"></div></div></div>
-  <form id="type"><input id="q" maxlength="400" autocomplete="off" enterkeyhint="send" aria-label="Your question" placeholder="What did she build at o9?"><button>Ask</button></form>
-  <div id="starts"></div>
-  <p id="small">It is an AI, not Sanjukta. Your voice goes to Cloudflare to be turned into text. Nothing is kept.</p>
+<header id="bar"><a id="brand" href="./"><svg viewBox="0 0 64 34" aria-hidden="true"><use href="#phone"/></svg>The Operator</a><nav><a href="#how">How it works</a><a href="#knows">What it knows</a><a href="https://sanjuktasingha.vercel.app">Her portfolio</a></nav></header>
+<main>
+ <section id="top"><h1>Ask about Sanjukta’s work</h1><p>This AI answers from her portfolio and shows you the lines it read. When it does not know, it says so.</p></section>
+ <section id="desk" aria-label="Ask">
+  <div id="ways" role="tablist" aria-label="How do you want to ask?">
+   <button type="button" role="tab" id="t-ask" aria-controls="p-ask" data-w="ask"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v12H11l-5 4v-4H4z"/><path d="M8 8.5h8M8 11.7h5"/></svg><span><b>Type</b><em>Ask a question</em></span></button>
+   <button type="button" role="tab" id="t-talk" aria-controls="p-talk" data-w="talk"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg><span><b>Talk</b><em>It answers out loud</em></span></button>
+   <button type="button" role="tab" id="t-job" aria-controls="p-job" data-w="job"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h10l4 4v14H5z"/><path d="m8.5 13.5 2.4 2.5 4.6-5"/></svg><span><b>Match a job</b><em>See what fits, and the gaps</em></span></button>
+  </div>
+  <div id="panel">
+   <div role="tabpanel" id="p-ask" aria-labelledby="t-ask"><form id="type"><input id="q" maxlength="400" autocomplete="off" enterkeyhint="send" aria-label="Your question" placeholder="What did she build at o9?"><button>Ask</button></form><div id="starts"></div></div>
+   <div role="tabpanel" id="p-talk" aria-labelledby="t-talk" hidden><button id="talk" type="button"><svg viewBox="0 0 64 34" aria-hidden="true"><path id="phone" d="M3 20C3 8 16 2 32 2s29 6 29 18v7c0 3-2 5-5 5H45c-3 0-5-2-5-5v-7c-5-2-11-2-16 0v7c0 3-2 5-5 5H8c-3 0-5-2-5-5z" fill="currentColor"/></svg><b>Call</b></button><div id="state"><p id="say" role="status">Press Call and ask. You can talk over it.</p><div id="meter" aria-hidden="true"></div><p class="fine">Your voice goes to Cloudflare to be turned into text. It is not kept.</p></div></div>
+   <div role="tabpanel" id="p-job" aria-labelledby="t-job" hidden><form id="jobf"><textarea id="job" rows="5" maxlength="20000" aria-label="The job posting" placeholder="Paste a job posting here"></textarea><div class="jb"><button id="jobgo">Match it</button><button id="sample" type="button">Try a sample job</button><p class="fine" id="jobnote">The posting is read once and not kept.</p></div></form></div>
+  </div>
  </section>
- <section id="log" aria-live="polite" aria-label="The call"></section>
+ <section id="log" aria-live="polite" aria-label="Answers"></section>
 </main>
-<section id="inside"><h2>Inside the last call</h2><div id="line"></div><div id="table"></div>
-</section>
-<section id="wiring"><div class="wh"><h2>How it is wired</h2><p>One agent, two ways in. A typed question and a spoken one share the same knowledge, search and rules. A call adds ears and a mouth.</p></div>
- <div class="wc"><div id="wmode"><button type="button" data-m="voice" aria-pressed="true">A spoken call</button><button type="button" data-m="typed" aria-pressed="false">A typed question</button></div><div class="wb"><button id="wback" type="button">Back</button><button id="wnext" type="button">Next</button><button id="wplay" type="button">Follow a call</button></div></div>
+<section id="how"><div class="wh"><h2>How it works</h2><p>Follow a question through every step, from the moment you ask to the check at the end. After you ask something, the steps show what really happened to it.</p></div>
+ <div class="wc"><div id="wmode"><button type="button" data-m="typed" aria-pressed="true">Typed question</button><button type="button" data-m="voice" aria-pressed="false">Spoken question</button><button type="button" data-m="job" aria-pressed="false">Job match</button></div><div class="wb"><button id="wback" type="button">Back</button><button id="wnext" type="button">Next</button><button id="wplay" type="button">Play the steps</button></div></div>
  <div id="wire"></div><div id="wd" aria-live="polite"></div>
+ <div id="line"></div>
 </section>
-<footer><p>Built by <a href="https://sanjuktasingha.vercel.app">Sanjukta Singha</a> on Cloudflare Workers. <a href="https://github.com/shortlisted159/portfolio/tree/main/operator">Read the code</a></p></footer>
-<dialog id="note"><h2></h2><p></p><div><button id="askit" type="button">Ask about this</button><a target="_blank" rel="noopener">Open it</a><button id="shut" type="button">Close</button></div></dialog>
+<section id="knows"><h2>What it knows</h2><p>68 short notes from her portfolio, and nothing else. Open any of them.</p><div id="board"></div></section>
+<footer><p>This is an AI, not Sanjukta. Built by <a href="https://sanjuktasingha.vercel.app">Sanjukta Singha</a>. <a href="https://github.com/shortlisted159/portfolio/tree/main/operator">Read the code</a></p></footer>
+<dialog id="note"><h2></h2><p></p><div><button id="askit" type="button">Ask about this</button><a target="_blank" rel="noopener">Open it on her portfolio</a><button id="shut" type="button">Close</button></div></dialog>
 <script src="voice.js"></script><script src="wiring.js"></script><script src="app.js"></script></body></html>
