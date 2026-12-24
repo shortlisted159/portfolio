@@ -83,11 +83,12 @@ const N = [
 /* Other ways people ask for a passage. Used by the search only: the answering model never sees these, so they cannot become facts. */
 const ASK = {
   road: 'work history, previous companies, past jobs, employers, employment, experience, CV, background, career path',
-  this: 'Are you real, a person, a human, a bot, a robot, an AI? Who are you? Who made you? What are you built with? How do you work? Tech stack of this site.',
+  this: 'Are you real, a person, a human, a bot, a robot, an AI? Who are you? Who made you? What are you built with? How do you work? Tech stack of this site. How were you built, how were you made?',
   inbox: 'The WhatsApp bot, the Instagram bot, the text chatbot, messaging agent',
   aws: 'How the WhatsApp bot and chatbot work, technical architecture of the inbox',
   stack: 'How o9 widgets are built, made, coded, developed, technical design of the widgets',
   rules: 'human in the loop, human approval, oversight, agent safety, when a person should step in',
+  growth: 'marketing, how people heard about blinkSync, how realtors and users found it, acquisition channels, getting the word out',
   blinknum: 'paying customers, paid users, how many users the startup had',
   media: 'the $800K deal, deal unblocked by a widget'
 };

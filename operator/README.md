@@ -32,7 +32,21 @@ That is RAG: retrieval (find), then augmented generation (answer, with the passa
 - **No vector database.** With 68 passages, comparing against all of them takes well under a millisecond. A database such as Vectorize earns its place at tens of thousands.
 - **Sentences, not answers.** Waiting for the full answer before speaking would add a second or more of silence.
 - **Talking over it works.** While it speaks, the page asks for louder and longer sound before it counts as you, so that its own voice does not interrupt it.
+- **Other wordings, for the search only.** Some passages carry the ways people ask for them ("CV", "are you a robot"). The answering model never sees those, so they cannot turn into facts.
+- **A second model on standby.** If the first says nothing for 3.5 seconds, the second is asked too, and whichever speaks first takes the call.
 - **A budget.** The free plan gives 10,000 units a day. `DAY` in `src/index.js` caps calls and spoken characters. After the voice cap, the visitor's own device reads the answers. Past the free amount Cloudflare refuses the request and does not bill.
+
+## How well it does
+Marked on the live agent, 24 December 2026. 34 questions with a known right passage, 12 fresh ones written after tuning, and 7 it should turn down.
+
+| | First version | Now |
+| --- | --- | --- |
+| Right passage first, 34 questions | 27 | 33 |
+| Right passage first, 12 fresh ones | not run | 10, and used in all 12 |
+| Figures that are in no passage | 0 | 0 |
+| First word, middle and slowest | 0.4 s, 11.1 s | 0.4 s, 4.0 s |
+
+Reading the answers found what the score did not: it said "her time at Microsoft" to a caller who made that job up, and it would not say what it was. Both are fixed in the rules.
 
 ## Change what it knows
 Edit `src/knowledge.js` and push. The vectors are worked out again on the next call.
