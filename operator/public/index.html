@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>The Operator: ask about Sanjukta Singha's work</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="A live voice and chat agent that answers from Sanjukta Singha's portfolio, on a switchboard that shows which passages each answer came from.">
+<meta name="theme-color" content="#BFD3C8"><meta property="og:title" content="The Operator"><meta property="og:description" content="Ask about Sanjukta's work, out loud or typed, and watch where the answer is plugged in."><meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='10' fill='%2318372F'/%3E%3Ccircle cx='32' cy='38' r='13' fill='none' stroke='%23CBA24C' stroke-width='7'/%3E%3Ccircle cx='32' cy='12' r='6' fill='%23FFB52E'/%3E%3C/svg%3E">
+<link rel="preload" href="fonts/archivo.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="style.css"></head><body>
+<header><h1>The Operator</h1><p>Ask about Sanjukta Singha's work, out loud or typed. The cords show where each answer comes from.</p><a href="https://sanjuktasingha.vercel.app">Her portfolio</a></header>
+<main id="stage"><svg id="cords" aria-hidden="true"></svg>
+ <section id="board" aria-label="What the Operator knows"></section>
+ <section id="desk">
+  <div id="call"><button id="talk" type="button"><svg viewBox="0 0 64 34" aria-hidden="true"><path d="M3 20C3 8 16 2 32 2s29 6 29 18v7c0 3-2 5-5 5H45c-3 0-5-2-5-5v-7c-5-2-11-2-16 0v7c0 3-2 5-5 5H8c-3 0-5-2-5-5z" fill="currentColor"/></svg><b>Talk</b></button><div id="state"><p id="say" role="status">Pick up the phone, or type below.</p><div id="meter" aria-hidden="true"></div></div></div>
+  <form id="type"><input id="q" maxlength="400" autocomplete="off" enterkeyhint="send" aria-label="Your question" placeholder="What did she build at o9?"><button>Ask</button></form>
+  <div id="starts"></div>
+  <p id="small">It is an AI, not Sanjukta. Your voice goes to Cloudflare to be turned into text. Nothing is kept.</p>
+ </section>
+ <section id="log" aria-live="polite" aria-label="The call"></section>
+</main>
+<section id="inside"><h2>Inside the last call</h2><div id="line"></div><div id="table"></div>
+ <div class="how"><div><h3>Hear</h3><p>In a voice call the page waits for you to stop talking, then sends that clip to a speech model. Talk over the Operator and it stops.</p></div><div><h3>Find</h3><p>Her portfolio is cut into <span id="count">68</span> passages. Two searches run at once, one by exact words and one by meaning, and their rankings are merged.</p></div><div><h3>Answer</h3><p>The best five passages go to a language model with one rule above all: if they do not hold the answer, say so.</p></div><div><h3>Speak</h3><p>Each sentence becomes sound as soon as it is finished, so the voice starts while the rest is still being written.</p></div><div><h3>Check</h3><p>Every figure in the answer is looked up in those passages. One that is not there gets a warning.</p></div></div>
+</section>
+<footer><p>Built by <a href="https://sanjuktasingha.vercel.app">Sanjukta Singha</a> on Cloudflare Workers. <a href="https://github.com/shortlisted159/portfolio/tree/main/operator">Read the code</a></p></footer>
+<dialog id="note"><h2></h2><p></p><div><button id="askit" type="button">Ask about this</button><a target="_blank" rel="noopener">Open it</a><button id="shut" type="button">Close</button></div></dialog>
+<script src="voice.js"></script><script src="app.js"></script></body></html>

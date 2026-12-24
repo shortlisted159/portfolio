@@ -1,0 +1,17 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "the-operator",
+  "main": "src/index.js",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat"],
+  // The page itself
+  "assets": { "directory": "./public", "binding": "ASSETS", "run_worker_first": ["/api/*"] },
+  // The models. No key is needed: the account is the key.
+  "ai": { "binding": "AI" },
+  // One small object that holds the passage vectors and today's usage count
+  "durable_objects": { "bindings": [{ "name": "DESK", "class_name": "Desk" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Desk"] }],
+  // Ten questions a minute for each visitor
+  "ratelimits": [{ "name": "RATE", "namespace_id": "4109", "simple": { "limit": 10, "period": 60 } }],
+  "observability": { "enabled": true }
+}

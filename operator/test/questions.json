@@ -1,0 +1,11 @@
+[
+ ["What does Sanjukta do?", ["who","road","numbers"]], ["Where has she worked before?", ["road","who"]], ["Has she built AI agents?", ["agents","three","builder"]],
+ ["Tell me about the voice agent", ["calls","inout","tune"]], ["How did the calling agent start?", ["eighty","calls"]], ["Why did you pick VAPI over AWS?", ["vapi"]],
+ ["How do you test if an agent is any good?", ["evals","judge"]], ["What is Meru?", ["meru"]], ["Which deal was worth $800K?", ["media"]], ["What happened to blinkSync?", ["sold","hard"]],
+ ["What did she learn from her startup failing?", ["mistake","hard"]], ["How did blinkSync get its first users?", ["growth","omegle","blinknum"]], ["How many paying customers did the startup have?", ["blinknum"]],
+ ["Can I hire her?", ["contact"]], ["What is her email?", ["contact"]], ["What is Knock-On?", ["knockon"]], ["Did she make any hardware?", ["mochi"]], ["Tell me about the desk pet", ["mochi"]],
+ ["How does the WhatsApp bot work?", ["inbox","aws"]], ["How do you stop the chatbot going off topic?", ["guard"]], ["What went wrong with the phone agent?", ["wrong","staff"]],
+ ["How did front desk staff react to the AI?", ["staff"]], ["How are the o9 widgets built?", ["stack","widgets"]], ["What is spot booking?", ["spot"]], ["How much revenue did her Kenko features bring?", ["xframe","worth","numbers"]],
+ ["What does she write about?", ["writing"]], ["What did she do at IBS?", ["ibs"]], ["What was her internship?", ["supply"]], ["Are you a real person?", ["this"]], ["How were you built?", ["this"]],
+ ["What is her approach to keeping a human in the loop?", ["rules"]], ["Which project is about table tennis?", ["rally"]], ["Did the AI inbox need a sales push?", ["spread"]], ["How does she cut the cost of running agents?", ["evals"]]
+]
