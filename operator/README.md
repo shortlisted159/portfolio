@@ -84,6 +84,9 @@ In the Cloudflare dashboard: Workers & Pages, Create, import this repository, ro
 ## What it keeps
 A count of today's calls. No questions, no audio, no names.
 
+## Second Take
+The same Worker also runs [Second Take](SECOND-TAKE.md), where you rehearse a hard call and go back to the line that went wrong. On the web or on a phone line.
+
 ## Relay
 `src/relay.js` is a second, smaller job for the same Worker: the backend for a few of the apps in [shortlisted159/apps](https://github.com/shortlisted159/apps).
 
