@@ -57,9 +57,9 @@ async function call(env, req, send) {
 
   const t1 = at(), search = searchText(q, history), kw = keyword(search); let vec = [];
   try { const [V, e] = await Promise.all([vectors(env, desk), env.AI.run(EMBED, { text: [search] })]); vec = meaning(e.data[0], V); } catch (e) { console.log('embedding failed', e.message); }
-  let hits = fuse(kw, vec, 5); if (!hits.length) hits = ['who', 'road', 'contact'].map(id => ({ id, p: 0, kw: 0, vec: 0, sim: 0 })); T.find = at() - t1; send('found', { hits, search: search === q ? '' : search, ms: T.find });
+  let hits = fuse(kw, vec, 5); if (!hits.length) hits = ['who', 'road', 'contact'].map(id => ({ id, p: 0, kw: 0, vec: 0, sim: 0 })); T.find = at() - t1;
+  const used = hits.map(h => NOTES.find(n => n.id === h.id)), pack = used.map(n => `[${n.id}] ${n.x}`).join('\n'); send('found', { hits, search: search === q ? '' : search, size: pack.length, ms: T.find });
 
-  const used = hits.map(h => NOTES.find(n => n.id === h.id)), pack = used.map(n => `[${n.id}] ${n.x}`).join('\n');
   const messages = [{ role: 'system', content: RULES(voice) }, ...history.map(m => ({ role: m.role, content: m.text })), { role: 'user', content: `PASSAGES\n${pack}\n\nCALLER: ${q}` }];
   const t2 = at(), m = await think(env, messages); let full = '', shown = 0, spoken = 0, queue = Promise.resolve(), k = 0;
   const say = s => { s = s.trim(); if (!s || !voice) return; const i = k++, job = (async () => { const b = await desk.spend(0, s.length); if (!b.ok) return null; try { const r = await env.AI.run(SPEAK, { text: s, speaker: 'asteria', encoding: 'mp3' }, { returnRawResponse: true }); const a = r instanceof Response ? (r.ok ? await r.arrayBuffer() : null) : await new Response(r).arrayBuffer(); return a && a.byteLength > 300 ? Buffer.from(a).toString('base64') : null; } catch (e) { console.log('speech failed', e.message); return null; } })(); queue = queue.then(() => job).then(mp3 => { T.sound ??= at(); send('say', { i, text: s, mp3, ms: at() }); }); };

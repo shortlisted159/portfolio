@@ -14,5 +14,5 @@ export function fuse(kw, vec, n = 5) { const P = new Map(), add = (list, w) => l
 /* "Tell me more about that" means nothing to a search. Lean on the question before it. */
 export function searchText(q, history = []) { const last = [...history].reverse().find(m => m.role === 'user'); const short = words(q).length < 3 || /\b(it|that|this|those|them|there|more|he|they|same)\b/i.test(q); return last && short ? last.text + ' ' + q : q; }
 /* Any figure in the answer has to be in the passages or in the question. */
-export function strayNumbers(answer, sources) { const nums = t => (t.replace(/(\d),(?=\d{3})/g, '$1').match(/\d+(?:\.\d+)?/g) || []); const ok = new Set(nums(sources)); return [...new Set(nums(answer))].filter(x => !ok.has(x)); }
+export function strayNumbers(answer, sources) { const nums = t => (t.replace(/(\d),(?=\d{3})/g, '$1').match(/(?<![\p{L}\d.])\d+(?:\.\d+)?/gu) || []); const ok = new Set(nums(sources)); return [...new Set(nums(answer))].filter(x => !ok.has(x)); }
 export { NOTES };

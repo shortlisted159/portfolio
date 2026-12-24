@@ -5,4 +5,4 @@ for (const [q, want] of Q) { const h = fuse(keyword(q), [], 5).map(x => x.id); i
 console.log(`${NOTES.length} passages. Keyword search alone: right passage first ${top1}/${Q.length}, in the top five ${top5}/${Q.length}`); miss.forEach(m => console.log('  missed', m));
 assert(top5 / Q.length > 0.85);
 assert.equal(searchText('tell me more about that', [{ role: 'user', text: 'What is Meru?' }]), 'What is Meru? tell me more about that'); assert.equal(searchText('What is spot booking worth to Kenko studios?', [{ role: 'user', text: 'x' }]), 'What is spot booking worth to Kenko studios?');
-assert.deepEqual(strayNumbers('It saved $25,000 and 40%', 'saved 25000 a year'), ['40']); console.log('ok');
+assert.deepEqual(strayNumbers('It saved $25,000 and 40%', 'saved 25000 a year'), ['40']); assert.deepEqual(strayNumbers('At o9 and with bge-m3', 'x'), []); assert.deepEqual(strayNumbers('$1.96M and 3.2 minutes', '$1.96M, 3.2 min'), []); console.log('ok');

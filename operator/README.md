@@ -11,6 +11,17 @@ A live agent for the portfolio. Call it or type to it, and it answers from what 
 | Speak | Each sentence goes to Deepgram Aura as soon as it is complete, so the voice starts early | `say()` in `src/index.js` |
 | Check | Every figure in the answer must be in a passage. If not, the page says so | `strayNumbers()` in `src/rag.js` |
 
+```mermaid
+flowchart LR
+  A[Listen<br/>browser] --> B[Gate<br/>rate limit, budget] --> C[Hear<br/>Whisper] --> D[Find by words<br/>BM25]
+  C --> E[Find by meaning<br/>bge-m3]
+  D --> F[Merge and pack] 
+  E --> F --> G[Write<br/>Gemma 4] --> H[Split into sentences] --> I[Speak<br/>Deepgram Aura] --> K[Connect<br/>the page]
+  G --> J[Check figures] --> K
+  B -. typed question .-> D
+  B -. typed question .-> E
+```
+
 That is RAG: retrieval (find), then augmented generation (answer, with the passages added to the prompt). The model is not trained on anything here.
 
 ## Why it is built this way
