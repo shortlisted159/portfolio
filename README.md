@@ -35,6 +35,7 @@ Old links such as `/axiom` still work. `assets/moved.js` sends people on, and of
 - Each work chapter opens with "The short version" (`.brief`), then a plain list of jump links built from its headings. On wide screens the same links are small marks (`.marks`) in the empty left margin. Nothing should float over the text; the main menu hides while scrolling down. Case studies take theirs from `data-short` on the template.
 - The page remembers read chapters, the last reading position and game answers in the visitor's own browser. Nothing is sent anywhere.
 - Case studies are plain HTML inside `<template data-doc="...">`, one per study, with `data-c` for its colour. The matching `<template data-art="...">` is drawn once and used for both the Writing card and the top of the page. Their styles are in the "Case studies" block near the end of `<head>`. Wireframes and personas are drawn in HTML and SVG, not images. Only the Still screenshots (`assets/still-*.webp`) are real pictures, with the phone number replaced.
+- The Writing page is plain HTML in `#v-writing`: case studies, then Medium stories (`.wst`, one drawn cover each, Byju's as the wide `.wsf` banner), then LinkedIn posts (`.pw`, newest first, then by reactions). To add a post, copy a `.pw` link, change the drawing, words and number, and update the count in `#filters`. Styles are in the "Writing page" block.
 - Look: Host Grotesk headings, Hanken Grotesk text, white or near-black pages, one orange accent, flat colour tiles. Light and dark both follow the visitor's setting.
 
 ## Making changes
