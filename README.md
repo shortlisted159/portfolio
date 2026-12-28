@@ -34,6 +34,7 @@ Old links such as `/axiom` still work. `assets/moved.js` sends people on, and of
 - "You be the PM" on the home page (`#decide`) is six real decisions, kept in the list `D` near the end of `index.html`. `my` is what Sanjukta did, `best` is what she would do today. Every fact in it also appears in a work chapter, so change both together.
 - Each work chapter opens with "The short version" (`.brief`), then a plain list of jump links built from its headings. On wide screens the same links are small marks (`.marks`) in the empty left margin. Nothing should float over the text; the main menu hides while scrolling down. Case studies take theirs from `data-short` on the template.
 - The page remembers read chapters, the last reading position and game answers in the visitor's own browser. Nothing is sent anywhere.
+- Case studies are plain HTML inside `<template data-doc="...">`, one per study, with `data-c` for its colour. The matching `<template data-art="...">` is drawn once and used for both the Writing card and the top of the page. Their styles are in the "Case studies" block near the end of `<head>`. Wireframes and personas are drawn in HTML and SVG, not images. Only the Still screenshots (`assets/still-*.webp`) are real pictures, with the phone number replaced.
 - Look: Host Grotesk headings, Hanken Grotesk text, white or near-black pages, one orange accent, flat colour tiles. Light and dark both follow the visitor's setting.
 
 ## Making changes
