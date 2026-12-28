@@ -5,7 +5,7 @@
    keep:ID     a sealed copy of someone's progress. It is locked in their browser, so it cannot be read here
    pulse       how many times each app was opened, started and finished, by day */
 import { DurableObject } from 'cloudflare:workers';
-const HOME = /^https:\/\/(play-axiom|play-morsel|expiry-day|ask-barb|play-rally|tally-biscuit|dry-run-agent|second-listen-calls|polymath-cards|sanjukta-shop|two-lane-gym|play-knock-on|sanjuktasingha)\.vercel\.app$|^https:\/\/shortlisted159[a-z0-9-]*\.vercel\.app$|^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/;
+const HOME = /^https:\/\/(play-axiom|play-morsel|expiry-day|ask-barb|play-rally|tally-biscuit|dry-run-agent|second-listen-calls|polymath-cards|sanjukta-shop|two-lane-gym|play-knock-on|birth-star-iota|keyprint-six|horizon-bice-iota|qr-designer-omega|grain-mocha-nu|sanjuktasingha)\.vercel\.app$|^https:\/\/shortlisted159[a-z0-9-]*\.vercel\.app$|^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/;
 export const APPS = ['axiom', 'morsel', 'expiry-day', 'barb', 'rally', 'tally', 'dry-run', 'second-listen', 'polymath', 'shop', 'gym-buddy', 'grain', 'birth-star', 'keyprint', 'horizon', 'qr-designer', 'portfolio'];
 const EVENTS = ['open', 'start', 'finish', 'share'], GAMES = { 'axiom-daily': 900, 'axiom-lightning': 6000, 'morsel-daily': 900, 'expiry-week': 2000000 };
 const BAD = /f+u+c+k|sh[i1]t|c[u]nt|n[i1]gg|f[a4]gg|b[i1]tch|r[a4]pe|wh[o0]re|chut|madar|bhen|gandu|randi|harami|nazi|hitler/i;
