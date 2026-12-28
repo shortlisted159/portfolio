@@ -32,7 +32,7 @@ Old links such as `/axiom` still work. `assets/moved.js` sends people on, and of
 
 - The home page has a box that asks the Operator and answers in place. It calls the Operator's API, so if that is down the page says so and everything else still works.
 - "You be the PM" on the home page (`#decide`) is six real decisions, kept in the list `D` near the end of `index.html`. `my` is what Sanjukta did, `best` is what she would do today. Every fact in it also appears in a work chapter, so change both together.
-- Each work chapter opens with "The short version" (`.brief`), then jump links built from its headings. Case studies take theirs from `data-short` on the template.
+- Each work chapter opens with "The short version" (`.brief`), then a plain list of jump links built from its headings. On wide screens the same links are small marks (`.marks`) in the empty left margin. Nothing should float over the text; the main menu hides while scrolling down. Case studies take theirs from `data-short` on the template.
 - The page remembers read chapters, the last reading position and game answers in the visitor's own browser. Nothing is sent anywhere.
 - Look: Host Grotesk headings, Hanken Grotesk text, white or near-black pages, one orange accent, flat colour tiles. Light and dark both follow the visitor's setting.
 

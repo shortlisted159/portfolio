@@ -2344,10 +2344,25 @@ button.job .jc b{text-decoration:underline;text-decoration-color:var(--gold);tex
 .br-h{display:flex;flex-wrap:wrap;gap:4px 24px;justify-content:space-between;align-items:baseline}.br-h h3{font:600 26px/1.1 Host,var(--sans);letter-spacing:-.03em}.br-h p{color:var(--ink-2);font-size:16px;max-width:60ch}
 .brief dl{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px;margin-top:22px}.brief dl>div{border-top:3px solid var(--ink);padding-top:13px}.brief .won{border-color:var(--gold)}
 .brief dt{font:600 17px var(--sans)}.brief dd{margin-top:6px;font-size:16.5px;line-height:1.46;color:var(--ink-2);text-wrap:pretty}.brief dd b{color:var(--ink);font-weight:600}
-.jump{position:sticky;top:78px;z-index:15;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:0 0 64px;padding:8px 0;background:var(--bg)}.jump::-webkit-scrollbar{display:none}.jump:empty{display:none}
-.jump button{flex:none;border:0;cursor:pointer;background:none;color:var(--ink-2);font:500 15px var(--sans);min-height:42px;padding:0 13px;border-radius:11px;white-space:nowrap}.jump button:hover{background:var(--glass);color:var(--ink)}.jump [aria-current]{background:var(--ink)!important;color:var(--bg)!important}
+.jump{display:flex;flex-wrap:wrap;gap:4px 6px;margin:0 0 64px -13px}.jump:empty{display:none}
+.jump button{flex:none;border:0;cursor:pointer;background:none;color:var(--ink-2);font:500 15px var(--sans);min-height:42px;padding:0 13px;border-radius:11px;white-space:nowrap}.jump button:hover{background:var(--glass);color:var(--ink)}
 .jump :focus-visible{outline-offset:-3px}
-.ch-sec,.landed{scroll-margin-top:148px}
+.ch-sec,.landed{scroll-margin-top:40px}
+/* chapter marks: they live in the empty left margin, never over the text */
+.marks{position:fixed;left:0;top:50%;transform:translateY(-50%);z-index:30;display:none;flex-direction:column;opacity:0;visibility:hidden;transition:opacity .25s,visibility .25s}
+@media(min-width:1001px){.marks{display:flex}}
+.marks.on{opacity:1;visibility:visible}
+.marks button{position:relative;border:0;background:none;cursor:pointer;width:26px;height:26px;padding:0}
+.marks button::before{content:"";position:absolute;left:8px;top:12px;width:10px;height:3px;border-radius:2px;background:var(--ink-3);transition:width .2s,background .2s}
+.marks button:hover::before,.marks [aria-current]::before{width:16px;background:var(--ink)}
+.marks span{position:absolute;left:28px;top:50%;transform:translateY(-50%);white-space:nowrap;font:500 15px var(--sans);background:var(--ink);color:var(--bg);border-radius:9px;padding:8px 12px;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .15s}
+.marks button:hover span,.marks button:focus-visible span{opacity:1;visibility:visible}
+.marks :focus-visible{outline-offset:-2px}
+/* the menu steps aside while you read down, and returns when you scroll up */
+.tabbar,.tabbar.glass{transition:translate .28s ease-out}
+body.reading .tabbar:not(:focus-within){translate:0 -96px}
+@media(max-width:860px){body.reading .tabbar:not(:focus-within){translate:0 130px}}
+@media(prefers-reduced-motion:reduce){.tabbar,.tabbar.glass,.marks{transition:none}}
 .r-short{margin:0 0 40px;background:var(--glass);border-radius:18px;padding:20px 22px;font-size:18px;line-height:1.5}.r-short b{display:block;font-weight:600;margin-bottom:3px}
 .wb{margin-top:26px;display:flex;align-items:center;gap:6px 14px;flex-wrap:wrap;background:var(--glass);border-radius:16px;padding:10px 10px 10px 20px;width:fit-content;max-width:100%}.wb[hidden]{display:none}.wb p{flex:1 1 auto}.wb button{border:0;cursor:pointer;min-height:44px;border-radius:11px;padding:0 16px;font:600 16px var(--sans);background:var(--ink);color:var(--bg)}.wb button+button{background:none;color:var(--ink-2);padding:0 12px}
 .tile .seen{display:inline-flex;align-items:center;margin-top:12px;font-weight:600;font-size:16px;color:var(--tx)}.tile .seen::before{content:"";width:11px;height:6px;border:solid var(--tx);border-width:0 0 2.5px 2.5px;transform:rotate(-45deg) translate(1px,-1px);margin-right:9px}
@@ -2373,7 +2388,7 @@ button.job .jc b{text-decoration:underline;text-decoration-color:var(--gold);tex
 @media(max-width:760px){
  .achips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-inline:-18px;padding-inline:18px}.achips::-webkit-scrollbar{display:none}.achips>*{flex:none}#askDlg .achips{margin-inline:-24px;padding-inline:24px}
  .brief{padding:22px 20px;border-radius:20px;margin-top:-12px}.brief dl{grid-template-columns:minmax(0,1fr);gap:18px}
- .jump{top:0;margin:0 -18px 44px;padding:8px 18px}.jump button{min-height:44px}.ch-sec,.landed{scroll-margin-top:76px}
+ .jump{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 -18px 44px;padding:0 5px}.jump::-webkit-scrollbar{display:none}.jump button{min-height:44px}.ch-sec,.landed{scroll-margin-top:24px}
  .dec{margin-inline:-6px;border-radius:22px;grid-template-columns:minmax(0,1fr);gap:20px;min-height:0}.dec-r{grid-template-columns:minmax(0,1fr);padding-top:20px}.dec-dots i{width:16px}.dec-b>*{flex:1 1 auto;justify-content:center}
  .pe{grid-template-columns:minmax(0,1fr);margin:0 -6px 20px}.pe-n,.pe-c{padding:24px 22px;border-radius:20px}
  #v-writing,#v-shipped,#v-work,#v-kenko,#v-kcall,#v-kinbox,#v-blink,#v-worktech,#v-case{padding-bottom:56px}
@@ -7017,9 +7032,15 @@ if(typeof liquid==='function') $$('.wstage.glass, .agent.glass, .ag-plat.glass, 
   const nav=v=>v&&v.querySelector('.jump');
   document.querySelectorAll('.chapter').forEach(ch=>{ const n=ch.querySelector('.jump'); if(!n) return;
     [...ch.querySelectorAll('.ch-h,.landed h3,.bs-end')].forEach(h=>{ const b=btn(h.classList.contains('bs-end')?'How it ended':h.textContent.trim(),'',()=>{ const t=h.closest('.ch-sec')||h; const H=h.classList.contains('ch-h')&&h.style.marginTop?h:t; H.scrollIntoView({behavior:smooth,block:'start'}) }); b._h=h; n.append(b) }) });
-  document.querySelectorAll('.ch-h[style]').forEach(h=>h.style.scrollMarginTop='90px');
-  const spot=()=>{ const n=nav($(VIEWS[current])); if(!n||!n.offsetParent) return; const line=innerHeight*.4; let c=null; [...n.children].forEach(b=>{ if(b._h.getBoundingClientRect().top<line) c=b });
-    if(c===n._c) return; n._c&&n._c.removeAttribute('aria-current'); n._c=c; if(!c) n.scrollTo({left:0}); if(c){ c.setAttribute('aria-current','true'); n.scrollTo({left:c.offsetLeft-n.clientWidth/2+c.offsetWidth/2,behavior:smooth}) } };
+  document.querySelectorAll('.ch-h[style]').forEach(h=>h.style.scrollMarginTop='32px');
+const rail=el('nav','marks'); rail.setAttribute('aria-label','Sections of this chapter'); document.body.append(rail);
+  const spot=()=>{ const v=$(VIEWS[current]), n=nav(v);
+    if(rail._n!==n){ rail._n=n; rail.textContent=''; n&&[...n.children].forEach(b=>{ const x=btn('','',()=>b.click()); x.append(el('span','',b.textContent)); x._h=b._h; rail.append(x) }) }
+    if(!n) return rail.classList.remove('on');
+    rail.classList.toggle('on',n.getBoundingClientRect().bottom<0&&v.getBoundingClientRect().bottom>innerHeight*.6);
+    const line=innerHeight*.4; let c=null; [...rail.children].forEach(b=>{ if(b._h.getBoundingClientRect().top<line) c=b });
+    if(c!==rail._c){ rail._c&&rail._c.removeAttribute('aria-current'); rail._c=c; c&&c.setAttribute('aria-current','true') } };
+  let ly=scrollY; addEventListener('scroll',()=>{ const y=Math.max(0,scrollY), d=y-ly; if(y<140) document.body.classList.remove('reading'); else if(Math.abs(d)<8) return; else document.body.classList.toggle('reading',d>0); ly=y },{passive:true});
 
   /* ---- where you were ---- */
   const NM={Work:'o9 widgets and agents',WorkTech:'Under the hood',Kenko:'X-frame',KenkoCall:'AI calling agent',KenkoInbox:'AI inbox',Blink:'blinkSync'}, ORDER=['KenkoCall','Work','KenkoInbox','Kenko','Blink','WorkTech'];
