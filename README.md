@@ -9,7 +9,7 @@ Each one has its own address, and the portfolio links to it.
 
 | | What it is | Live |
 |---|---|---|
-| [Gym Buddy](https://github.com/shortlisted159/apps/tree/main/gym-buddy) | A workout plan for two that waits for you | [open](https://two-lane-gym.vercel.app) |
+| [Gym Buddy](https://github.com/shortlisted159/apps/tree/main/gym-buddy) | Workouts you follow one move at a time, a log for every set, and Indian meals. For one person or two | [open](https://two-lane-gym.vercel.app) |
 | [Expiry Day](https://github.com/shortlisted159/apps/tree/main/expiry-day) | A trading terminal for one option week, with pretend money | [open](https://expiry-day.vercel.app) |
 | [Axiom](https://github.com/shortlisted159/apps/tree/main/axiom) | Mental maths games on an old calculator | [open](https://play-axiom.vercel.app) |
 | [Polymath](https://github.com/shortlisted159/apps/tree/main/polymath) | A card catalogue of ideas, a long read behind each one, and a card on anything you ask for | [open](https://polymath-cards.vercel.app) |
